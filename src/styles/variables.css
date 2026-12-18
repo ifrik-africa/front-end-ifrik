@@ -1,0 +1,55 @@
+/* IFRIK · thème Registre : couleurs, polices, rayons, ombres, durées */
+/* Polices chargées dans index.html */
+
+:root {
+  --ifk-paper: #F4F0E8;
+  --ifk-paper-2: #EDE6DA;
+  --ifk-sheet: #FFFEFB;
+  --ifk-ink: #2A1A10;
+  --ifk-ink-2: #5A4334;
+  --ifk-ink-3: #75604F;
+  --ifk-rule: #E4DBCC;
+  --ifk-rule-strong: #CBBDA7;
+
+  --ifk-brown: #3B2416;
+  --ifk-brown-2: #4B2F21;
+  --ifk-brown-3: #644936;
+  --ifk-gold: #FBD033;
+  --ifk-gold-tint: #FFF6D6;
+  --ifk-gold-ink: #6B4F00;
+  --ifk-gold-line: #E9C44C;
+  --ifk-gold-ring: #C9A21D;
+  --ifk-rail-text: #F1E6D5;
+
+  --ifk-green: #2E6B3F;
+  --ifk-green-bg: #E5EFE2;
+  --ifk-green-line: #B7D0B2;
+  --ifk-green-dot: #3F8A54;
+  --ifk-red: #A3302A;
+  --ifk-red-bg: #F7E4DF;
+  --ifk-red-line: #E6B4AA;
+  --ifk-red-dot: #B8453E;
+  --ifk-amber: #8C5A06;
+  --ifk-amber-bg: #F7ECD2;
+  --ifk-amber-line: #E3C68E;
+  --ifk-amber-dot: #C98A1B;
+  --ifk-stamp-brown: #5B3A27;
+
+  --ifk-f-ui: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --ifk-f-mono: "Atkinson Hyperlegible Mono", ui-monospace, "Cascadia Mono", monospace;
+  --ifk-f-stamp: "Barlow Condensed", "Arial Narrow", sans-serif;
+
+  --ifk-r-sheet: 14px;
+  --ifk-r-ctl: 10px;
+  --ifk-shadow-sheet: 0 1px 0 rgba(59, 36, 22, .05), 0 10px 28px -18px rgba(59, 36, 22, .28);
+  --ifk-shadow-pop: 0 24px 48px -20px rgba(30, 18, 10, .45);
+  --ifk-ring: 0 0 0 3px rgba(251, 208, 51, .5);
+
+  --ifk-ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ifk-dur-fast: 150ms;
+  --ifk-dur-mid: 280ms;
+  --ifk-dur-slow: 520ms;
+
+  /* texture encre des cachets */
+  --ifk-ink-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 -.6'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}

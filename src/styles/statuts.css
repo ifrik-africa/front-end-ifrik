@@ -1,0 +1,31 @@
+/* Tons des statuts */
+/* data-status reprend la valeur de l'API (transfert, KYC, justificatif), data-type celle d'une notification */
+
+[data-status="PROOF_SUBMITTED"], [data-status="PROCESSING"], [data-status="SUBMITTED"],
+[data-type="TRANSFER_PROCESSING"],
+.status--gold, .chip--gold, .notice--gold, .stamp--gold {
+  --tone: var(--ifk-gold-ink); --tone-bg: var(--ifk-gold-tint); --tone-line: var(--ifk-gold-line);
+  --tone-dot: var(--ifk-gold); --tone-ring: var(--ifk-gold-ring);
+}
+
+[data-status="DEPOSIT_TO_COMPLETE"], [data-status="COMPLEMENT_REQUESTED"],
+[data-type="KYC_COMPLEMENT_REQUESTED"], [data-type="DEPOSIT_PROOF_REFUSED"],
+.chip--amber, .notice--amber, .alert--amber {
+  --tone: var(--ifk-amber); --tone-bg: var(--ifk-amber-bg); --tone-line: var(--ifk-amber-line);
+  --tone-dot: var(--ifk-amber-dot); --tone-ring: var(--ifk-amber);
+}
+
+[data-status="DEPOSIT_CONFIRMED"], [data-status="PAID"], [data-status="VALIDATED"], [data-status="ACCEPTED"],
+[data-type="KYC_VALIDATED"], [data-type="DEPOSIT_CONFIRMED"], [data-type="TRANSFER_PAID"],
+[data-availability="AVAILABLE"],
+.chip--green, .notice--green, .stamp--green, .mini-stamp--green {
+  --tone: var(--ifk-green); --tone-bg: var(--ifk-green-bg); --tone-line: var(--ifk-green-line);
+  --tone-dot: var(--ifk-green-dot); --tone-ring: var(--ifk-green);
+}
+
+[data-status="CANCELLED"], [data-status="REJECTED"], [data-status="REFUSED"],
+[data-type="KYC_REJECTED"], [data-type="TRANSFER_CANCELLED"], [data-type="TRANSFER_REJECTED"],
+.chip--red, .notice--red, .stamp--red, .mini-stamp--red, .alert--red {
+  --tone: var(--ifk-red); --tone-bg: var(--ifk-red-bg); --tone-line: var(--ifk-red-line);
+  --tone-dot: var(--ifk-red-dot); --tone-ring: var(--ifk-red);
+}
