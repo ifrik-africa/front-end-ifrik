@@ -1,0 +1,17 @@
+/* Notifications */
+.notifs { list-style: none; margin: 0; padding: 0; }
+.notif { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--ifk-rule); }
+.notif > [data-icon] { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--tone-bg, var(--ifk-paper-2)); color: var(--tone, var(--ifk-ink-2)); }
+.notif strong { display: block; font-size: 14.5px; }
+.notif strong a { text-decoration: none; }
+.notif strong a:hover { text-decoration: underline; }
+.notif p { margin-top: 1px; font-size: 13px; color: var(--ifk-ink-2); }
+.notif time { font: 500 12px var(--ifk-f-mono); color: var(--ifk-ink-3); white-space: nowrap; }
+
+/* non lue */
+.notif.is-unread { background: #FFFBEC; }
+.notif.is-unread::before { content: ""; position: absolute; left: 7px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--ifk-gold); box-shadow: 0 0 0 2px var(--ifk-gold-ring); }
+
+@media (max-width: 760px) {
+  .notif { padding-left: 16px; padding-right: 16px; }
+}
