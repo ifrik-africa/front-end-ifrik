@@ -1,0 +1,9 @@
+/* Contrôles avant création */
+.controls { display: flex; flex-direction: column; gap: 7px; list-style: none; margin: 16px 20px 18px; padding: 14px 0 0; border-top: 1px solid var(--ifk-rule); font-size: 13.5px; }
+.controls li { display: flex; align-items: center; gap: 8px; }
+.controls .ico { width: 16px; height: 16px; }
+.controls .ok { color: var(--ifk-ink); }
+.controls .ok .ico { color: var(--ifk-green); }
+.controls .pending { color: var(--ifk-ink-3); }
+.controls .pending .ico { color: var(--ifk-amber); }
+.controls .bad { font-weight: 700; color: var(--ifk-red); }
