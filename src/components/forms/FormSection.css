@@ -1,0 +1,11 @@
+/* Saisie en sections numérotées */
+.form-sheet { padding: 4px 28px 8px; }
+.fs { display: flex; flex-direction: column; gap: 16px; min-width: 0; margin: 0; padding: 22px 0 26px; border: 0; border-bottom: 1.5px dashed var(--ifk-rule-strong); }
+.fs--last { border-bottom: 0; }
+.fs legend { float: left; display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 4px; font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+.fs legend + * { clear: both; }
+.fs__n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ifk-brown); color: var(--ifk-gold); font: 600 14px var(--ifk-f-mono); }
+
+@media (max-width: 760px) {
+  .form-sheet { padding: 0 16px 4px; }
+}

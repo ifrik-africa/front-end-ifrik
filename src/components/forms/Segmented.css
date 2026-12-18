@@ -1,0 +1,11 @@
+/* Segments */
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--ifk-r-ctl); background: var(--ifk-paper-2); }
+.seg button {
+  height: 34px; padding: 0 14px; border: 0; border-radius: 8px;
+  background: transparent; font-size: 14px; font-weight: 600; color: var(--ifk-ink-2); white-space: nowrap; cursor: pointer;
+  transition: background-color var(--ifk-dur-mid) var(--ifk-ease-out), color var(--ifk-dur-fast) ease-out, box-shadow var(--ifk-dur-mid) var(--ifk-ease-out);
+}
+.seg button:hover { color: var(--ifk-ink); }
+.seg button[aria-pressed="true"] { background: var(--ifk-sheet); color: var(--ifk-ink); box-shadow: 0 1px 2px rgba(59, 36, 22, .16); }
+.seg--wide { display: flex; }
+.seg--wide button { flex: 1; height: 40px; font-size: 15px; }

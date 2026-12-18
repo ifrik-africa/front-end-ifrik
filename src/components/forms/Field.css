@@ -1,0 +1,43 @@
+/* Champs */
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field--group { margin: 0; padding: 0; border: 0; }
+.field--group > legend { padding: 0; margin-bottom: 6px; }
+.field__label { font-size: 14px; font-weight: 700; color: var(--ifk-ink-2); }
+.field__label i { font-style: normal; font-weight: 400; color: var(--ifk-ink-3); }
+.field__help { font-size: 12.5px; color: var(--ifk-ink-3); }
+.field input, .field select, .field textarea {
+  width: 100%; height: 46px; padding: 0 14px;
+  border: 1px solid var(--ifk-rule-strong); border-radius: var(--ifk-r-ctl);
+  background: #fff; font-size: 15.5px; color: var(--ifk-ink);
+  transition: border-color var(--ifk-dur-fast) ease-out, box-shadow var(--ifk-dur-fast) ease-out;
+}
+.field textarea { height: auto; padding: 11px 14px; resize: vertical; }
+.field input[readonly] { background: var(--ifk-paper); color: var(--ifk-ink-2); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--ifk-brown); box-shadow: var(--ifk-ring); }
+.field ::placeholder { color: #9A8573; }
+
+/* erreur renvoyée par l'API pour ce champ */
+.field.is-invalid :is(input, select, textarea), .field [aria-invalid="true"] { border-color: var(--ifk-red); background: #FFFBFA; }
+.field.is-invalid :is(input, select, textarea):focus, .field [aria-invalid="true"]:focus { border-color: var(--ifk-red); box-shadow: 0 0 0 3px rgba(163, 48, 42, .2); }
+.field__error { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--ifk-red); }
+.field__error .ico { width: 14px; height: 14px; }
+.field--sm input, .field--sm select { height: 40px; font-size: 14.5px; }
+
+/* icône, préfixe, unité, liste */
+.input-icon, .input-prefix, .input-suffix, .select { position: relative; display: flex; align-items: center; }
+.input-icon .ico { position: absolute; left: 14px; color: var(--ifk-ink-3); }
+.input-icon input { padding-left: 42px; }
+.input-prefix > span { position: absolute; left: 14px; font: 600 15px var(--ifk-f-mono); color: var(--ifk-ink-3); }
+.input-prefix input { padding-left: 64px; font-family: var(--ifk-f-mono); }
+.input-suffix > span { position: absolute; right: 14px; font-size: 14px; font-weight: 700; color: var(--ifk-ink-3); }
+.input-suffix input { padding-right: 56px; }
+.input-amount input { height: 54px; padding-right: 70px; font: 600 22px var(--ifk-f-mono); letter-spacing: -.01em; }
+.select select { appearance: none; padding-right: 40px; cursor: pointer; }
+.select .ico { position: absolute; right: 14px; color: var(--ifk-ink-2); pointer-events: none; }
+
+/* deux champs côte à côte */
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+@media (max-width: 760px) {
+  .row2 { grid-template-columns: 1fr; }
+}

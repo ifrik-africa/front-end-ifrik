@@ -1,0 +1,24 @@
+/* Envoi de fichiers (CNI recto / verso, justificatif de dépôt) */
+.upload {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 132px; padding: 18px;
+  border: 1.5px dashed var(--ifk-rule-strong); border-radius: 12px;
+  background: #fff; text-align: center; cursor: pointer;
+  transition: border-color var(--ifk-dur-fast) ease-out, background-color var(--ifk-dur-fast) ease-out, box-shadow var(--ifk-dur-fast) ease-out;
+}
+.upload input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.upload .ico { width: 26px; height: 26px; color: var(--ifk-brown-3); }
+.upload strong { font-size: 14.5px; }
+.upload span { font-size: 12.5px; color: var(--ifk-ink-3); }
+.upload:hover, .upload.is-dragover { border-color: var(--ifk-brown); background: #FFFCF3; }
+.upload:focus-within { border-color: var(--ifk-brown); box-shadow: var(--ifk-ring); }
+.upload.is-invalid { border-color: var(--ifk-red); background: #FFF8F6; }
+
+/* fichier choisi ou déjà envoyé */
+.file { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--ifk-rule); border-radius: 12px; background: var(--ifk-paper); }
+.file__thumb { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--ifk-paper-2); color: var(--ifk-brown-3); object-fit: cover; }
+.file strong { display: block; overflow: hidden; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.file span { display: block; font-size: 12.5px; color: var(--ifk-ink-3); }
+.file__progress { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--ifk-paper-2); overflow: hidden; }
+.file__progress i { display: block; width: var(--v, 0%); height: 100%; background: var(--ifk-brown-3); transition: width .2s ease-out; }
