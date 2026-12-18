@@ -1,0 +1,20 @@
+/* Connexion et inscription (entrée de la carte dans animations.css) */
+.auth { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 100vh; }
+.auth__brand { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 40px 44px; overflow: hidden; background: var(--ifk-brown); color: var(--ifk-rail-text); }
+.auth__logo { width: 110px; color: #fff; }
+.auth__brand p { max-width: 40ch; font-size: 14.5px; color: rgba(241, 230, 213, .75); }
+.auth__brand .auth__tagline { max-width: 22ch; margin-bottom: 12px; font-size: 28px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: #fff; }
+.auth__symbol { position: absolute; right: -40px; bottom: -40px; width: 260px; color: var(--ifk-brown-3); opacity: .5; pointer-events: none; }
+.auth__panel { display: grid; place-items: center; padding: 40px 24px; }
+.auth__card { display: flex; flex-direction: column; gap: 18px; width: min(420px, 100%); }
+.auth__card h1 { font-size: 28px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
+.auth__card > p { font-size: 14.5px; color: var(--ifk-ink-2); }
+.auth__switch { font-size: 14px; color: var(--ifk-ink-2); text-align: center; }
+.auth__switch a { font-weight: 700; color: var(--ifk-ink); }
+
+@media (max-width: 1023px) {
+  .auth { grid-template-columns: minmax(0, 1fr); }
+  .auth__brand { gap: 14px; padding: 24px 20px; }
+  .auth__brand .auth__tagline { margin: 0; font-size: 21px; }
+  .auth__brand p:not(.auth__tagline), .auth__symbol { display: none; }
+}
