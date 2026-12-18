@@ -1,0 +1,4 @@
+/* Liste vide */
+.empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 20px; font-size: 14px; color: var(--ifk-ink-3); text-align: center; }
+.empty .ico { width: 28px; height: 28px; color: var(--ifk-rule-strong); }
+.empty strong { font-size: 15.5px; color: var(--ifk-ink-2); }
