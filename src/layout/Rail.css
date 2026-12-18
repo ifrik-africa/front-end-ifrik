@@ -1,0 +1,51 @@
+/* Rail de navigation du back-office */
+.rail {
+  position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column;
+  padding: 26px 0 20px 14px;
+  background: var(--ifk-brown); color: var(--ifk-rail-text);
+  overflow-y: auto; scrollbar-color: rgba(255, 255, 255, .18) transparent;
+}
+.rail__brand { display: flex; align-items: baseline; gap: 10px; padding: 0 18px 26px 10px; }
+.rail__wordmark { width: 78px; color: #fff; }
+.rail__product { font-size: 13px; color: rgba(241, 230, 213, .72); letter-spacing: .02em; }
+.rail__nav { display: flex; flex-direction: column; gap: 2px; }
+.rail__group { padding: 18px 10px 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: rgba(241, 230, 213, .66); }
+.rail__group:first-child { padding-top: 0; }
+.rail__nav a {
+  position: relative;
+  display: flex; align-items: center; gap: 12px;
+  height: 40px; padding: 0 14px 0 10px;
+  border-radius: 10px 0 0 10px;
+  font-size: 14.5px; font-weight: 500; text-decoration: none;
+  color: rgba(241, 230, 213, .8);
+  transition: background-color var(--ifk-dur-mid) var(--ifk-ease-out), color var(--ifk-dur-fast) ease-out;
+}
+.rail__nav a:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+.rail__nav a:focus-visible { outline-color: var(--ifk-gold); box-shadow: none; }
+
+/* onglet actif (aria-current du routeur) */
+.rail__nav a:is(.is-current, [aria-current="page"]) { background: var(--ifk-paper); color: var(--ifk-ink); font-weight: 700; }
+.rail__nav a:is(.is-current, [aria-current="page"])::before,
+.rail__nav a:is(.is-current, [aria-current="page"])::after { content: ""; position: absolute; right: 0; width: 14px; height: 14px; pointer-events: none; }
+.rail__nav a:is(.is-current, [aria-current="page"])::before { top: -14px; background: radial-gradient(circle at 0 0, transparent 13.5px, var(--ifk-paper) 14px); }
+.rail__nav a:is(.is-current, [aria-current="page"])::after { bottom: -14px; background: radial-gradient(circle at 0 100%, transparent 13.5px, var(--ifk-paper) 14px); }
+.rail__nav a:is(.is-current, [aria-current="page"]) .ico { color: var(--ifk-brown-3); }
+.rail__count { margin-left: auto; padding: 4px 7px; border-radius: 999px; font: 600 12px/1 var(--ifk-f-mono); background: rgba(255, 255, 255, .1); color: var(--ifk-rail-text); }
+.rail__count--hot { background: var(--ifk-gold); color: var(--ifk-brown); }
+.rail__nav a:is(.is-current, [aria-current="page"]) .rail__count { background: var(--ifk-paper-2); color: var(--ifk-ink-2); }
+.rail__foot { margin-top: auto; padding: 28px 18px 0 10px; display: flex; gap: 12px; align-items: flex-end; }
+.rail__symbol { width: 44px; color: var(--ifk-brown-3); flex: none; }
+
+/* voile derrière le rail ouvert */
+.scrim { position: fixed; inset: 0; z-index: 39; background: rgba(30, 18, 10, .45); }
+
+/* tablette : rail en tiroir (.is-open) */
+@media (max-width: 1023px) {
+  .rail {
+    position: fixed; z-index: 40; top: 0; left: 0; width: 272px;
+    transform: translateX(-100%);
+    transition: transform var(--ifk-dur-mid) var(--ifk-ease-out), box-shadow var(--ifk-dur-mid) ease-out;
+  }
+  .rail.is-open { transform: none; box-shadow: 24px 0 48px -24px rgba(0, 0, 0, .5); }
+}
