@@ -1,0 +1,17 @@
+/* En-tête de page */
+.pagehead { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 20px; padding-top: 28px; }
+.pagehead h1 { font-size: 30px; line-height: 1.12; font-weight: 800; letter-spacing: -.02em; }
+.pagehead__meta { margin-top: 6px; font-size: 14.5px; color: var(--ifk-ink-2); }
+.pagehead__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.ref-title { font-family: var(--ifk-f-mono) !important; font-weight: 600 !important; letter-spacing: -.01em !important; }
+
+/* lien retour */
+.back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--ifk-ink-2); text-decoration: none; }
+.back:hover { color: var(--ifk-ink); }
+.back .ico { width: 16px; height: 16px; transition: transform var(--ifk-dur-mid) var(--ifk-ease-out); }
+.back:hover .ico { transform: translateX(-3px); }
+
+@media (max-width: 760px) {
+  .pagehead { padding-top: 20px; }
+  .pagehead h1 { font-size: 26px; }
+}

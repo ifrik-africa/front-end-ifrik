@@ -1,0 +1,17 @@
+/* Pagination */
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 20px 16px; border-top: 1px solid var(--ifk-rule); font-size: 13px; color: var(--ifk-ink-3); }
+.pager__pages { display: flex; flex-wrap: wrap; gap: 4px; }
+.pager__pages button {
+  min-width: 34px; height: 34px; padding: 0 8px;
+  border: 1px solid transparent; border-radius: 8px;
+  background: transparent; font: 600 13px var(--ifk-f-mono); color: var(--ifk-ink-2); cursor: pointer;
+  transition: background-color var(--ifk-dur-fast) ease-out, border-color var(--ifk-dur-fast) ease-out;
+}
+.pager__pages button .ico { width: 16px; height: 16px; margin: 0 auto; }
+.pager__pages button:hover { border-color: var(--ifk-rule-strong); background: #fff; }
+.pager__pages button:is(.is-on, [aria-current="page"]) { border-color: var(--ifk-brown); background: var(--ifk-brown); color: var(--ifk-gold); }
+.pager__pages button:disabled { opacity: .4; cursor: not-allowed; }
+
+@media (max-width: 760px) {
+  .pager { padding: 12px 16px 14px; }
+}
