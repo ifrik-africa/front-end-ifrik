@@ -1,0 +1,82 @@
+/* Toutes les animations du thème */
+
+@keyframes ifk-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ifk-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ifk-pop {
+  from { opacity: 0; transform: translateY(8px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ifk-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes ifk-stamp-land {
+  from { transform: rotate(var(--r)) scale(1.4); opacity: .2; }
+  to { transform: rotate(var(--r)) scale(1); opacity: .92; }
+}
+@keyframes ifk-wait {
+  0% { box-shadow: 0 0 0 4px rgba(251, 208, 51, .35); }
+  50% { box-shadow: 0 0 0 9px rgba(251, 208, 51, .12); }
+  100% { box-shadow: 0 0 0 4px rgba(251, 208, 51, .35); }
+}
+@keyframes ifk-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes ifk-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/* entrée des blocs à l'affichage d'une page */
+.view > * { animation: ifk-rise var(--ifk-dur-slow) var(--ifk-ease-out) both; }
+.view > :nth-child(2) { animation-delay: 60ms; }
+.view > :nth-child(3) { animation-delay: 120ms; }
+.view > :nth-child(n+4) { animation-delay: 180ms; }
+
+/* connexion, inscription */
+.auth__card { animation: ifk-rise var(--ifk-dur-slow) var(--ifk-ease-out) both; }
+
+/* panneaux et fenêtres */
+.popover, .dialog { animation: ifk-pop var(--ifk-dur-mid) var(--ifk-ease-out) both; }
+.scrim { animation: ifk-fade var(--ifk-dur-mid) ease-out both; }
+
+/* remplissage des barres de répartition */
+.spread__bar i { transform-origin: left center; animation: ifk-fill 800ms var(--ifk-ease-out) 250ms both; }
+.spread__bar i:nth-child(2) { animation-delay: 300ms; }
+.spread__bar i:nth-child(3) { animation-delay: 350ms; }
+.spread__bar i:nth-child(4) { animation-delay: 400ms; }
+.spread__bar i:nth-child(5) { animation-delay: 450ms; }
+.spread__bar i:nth-child(n+6) { animation-delay: 500ms; }
+
+/* trait de l'étape en cours */
+.stepper li.is-current::after { transform-origin: left center; animation: ifk-fill 600ms var(--ifk-ease-out) 200ms both; }
+
+/* cachet qui tombe après une action */
+.stamp.is-landing { animation: ifk-stamp-land 90ms steps(2, end) both; }
+
+/* étape en attente */
+.step.is-current .step__n { animation: ifk-wait 2.4s ease-in-out 600ms 3; }
+
+/* transfert créé */
+.issued { animation: ifk-rise var(--ifk-dur-slow) var(--ifk-ease-out) both; }
+
+/* bouton occupé, chargement */
+.btn.is-busy::after { animation: ifk-spin .7s linear infinite; }
+.skeleton { animation: ifk-shimmer 1.4s ease-in-out infinite; }
+
+/* animations réduites */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

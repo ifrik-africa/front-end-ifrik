@@ -1,0 +1,26 @@
+/* Réglages de base de la page */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; color-scheme: light; }
+body {
+  margin: 0;
+  background: var(--ifk-paper);
+  color: var(--ifk-ink);
+  font: 400 15px/1.5 var(--ifk-f-ui);
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--ifk-brown);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--ifk-gold); color: var(--ifk-brown); }
+* { scrollbar-width: thin; scrollbar-color: var(--ifk-rule-strong) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--ifk-rule-strong); border-radius: 10px; border: 2px solid var(--ifk-paper); }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--ifk-brown); outline-offset: 2px; box-shadow: 0 0 0 5px rgba(251, 208, 51, .6); border-radius: 6px; }
+
+/* utilitaires */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mono { font-family: var(--ifk-f-mono); }
