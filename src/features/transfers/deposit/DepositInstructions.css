@@ -1,0 +1,25 @@
+/* Instructions de dépôt */
+/* montant à déposer et référence à mentionner */
+.amount-due { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border-radius: 12px; background: var(--ifk-brown); color: var(--ifk-rail-text); }
+.amount-due span { font-size: 13px; font-weight: 700; color: rgba(241, 230, 213, .8); }
+.amount-due strong { font: 600 30px/1.1 var(--ifk-f-mono); letter-spacing: -.02em; color: #fff; }
+.amount-due small { font-size: 13px; color: rgba(241, 230, 213, .8); }
+.amount-due .ref { font: 600 15px var(--ifk-f-mono); color: var(--ifk-gold); }
+
+/* points et comptes de collecte du pays de départ */
+.dpoints { display: flex; flex-direction: column; gap: 12px; list-style: none; margin: 0; padding: 0; }
+.dpoint { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 14px; padding: 14px 16px; border: 1px solid var(--ifk-rule); border-radius: 12px; background: #fff; }
+.dpoint > [data-icon] { grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--ifk-paper); color: var(--ifk-brown-3); }
+.dpoint strong { font-size: 15px; }
+.dpoint dl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; margin: 6px 0 0; font-size: 13.5px; }
+.dpoint dt { color: var(--ifk-ink-3); }
+.dpoint dd { margin: 0; overflow-wrap: anywhere; font: 600 14px var(--ifk-f-mono); }
+.dpoint[data-availability="COMING_SOON"] { opacity: .6; }
+
+@media (max-width: 760px) {
+  .amount-due strong { font-size: 26px; }
+  .dpoint { align-items: center; }
+  .dpoint > [data-icon] { grid-row: auto; }
+  .dpoint dl { grid-column: 1 / -1; }
+  .dpoint dd { font-size: 13px; }
+}
