@@ -1,0 +1,14 @@
+/* Justificatifs et pièces */
+.docs { list-style: none; margin: 0; padding: 0 20px 12px; }
+.docs li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--ifk-rule); }
+.docs li > [data-icon] { color: var(--ifk-brown-3); }
+.docs strong { display: block; font-size: 14px; }
+.docs span { display: block; font-size: 12.5px; color: var(--ifk-ink-3); }
+.docs__reason { grid-column: 2 / -1; font-size: 12.5px; font-weight: 600; color: var(--ifk-red); }
+.docs__aside { display: flex; align-items: center; gap: 8px; }
+.docs li.is-replaced { opacity: .55; }
+.docs li.is-replaced strong { text-decoration: line-through; }
+
+@media (max-width: 760px) {
+  .docs { padding-left: 16px; padding-right: 16px; }
+}

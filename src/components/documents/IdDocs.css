@@ -1,0 +1,14 @@
+/* CNI recto / verso */
+.id-docs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 0 20px 18px; }
+.id-doc { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.id-doc__img { display: block; width: 100%; aspect-ratio: 85.6 / 54; object-fit: contain; border: 1px solid var(--ifk-rule); border-radius: 10px; background: var(--ifk-paper); transition: border-color var(--ifk-dur-fast) ease-out; }
+button.id-doc__img { font-weight: 700; color: var(--ifk-ink-2); cursor: pointer; }
+.id-doc:hover .id-doc__img { border-color: var(--ifk-brown-3); }
+.id-doc figcaption { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ifk-ink-2); }
+.id-doc figcaption span { overflow: hidden; font-weight: 400; color: var(--ifk-ink-3); text-overflow: ellipsis; white-space: nowrap; }
+.id-doc.is-replaced { opacity: .55; }
+.id-doc.is-replaced .id-doc__img { filter: grayscale(1); }
+
+@media (max-width: 760px) {
+  .id-docs { grid-template-columns: 1fr; padding-left: 16px; padding-right: 16px; }
+}
