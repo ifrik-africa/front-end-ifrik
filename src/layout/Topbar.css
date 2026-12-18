@@ -1,0 +1,60 @@
+/* Barre du haut */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 16px;
+  height: 66px; padding: 0 32px;
+  background: rgba(244, 240, 232, .94);
+  backdrop-filter: saturate(1.2) blur(6px);
+  border-bottom: 1px solid var(--ifk-rule);
+}
+.topbar__menu, .topbar__mobile-logo { display: none; }
+.topbar__right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.app--client .topbar__mobile-logo { display: block; flex: none; width: 64px; color: var(--ifk-brown); }
+
+/* recherche par référence */
+.search { position: relative; display: flex; align-items: center; width: min(440px, 100%); }
+.search .ico { position: absolute; left: 13px; color: var(--ifk-ink-3); }
+.search input {
+  width: 100%; height: 42px; padding: 0 40px;
+  border: 1px solid var(--ifk-rule-strong); border-radius: var(--ifk-r-ctl);
+  background: var(--ifk-sheet); font-size: 14.5px;
+  transition: border-color var(--ifk-dur-fast) ease-out, box-shadow var(--ifk-dur-fast) ease-out;
+}
+.search input::placeholder { color: var(--ifk-ink-3); }
+.search input:focus { outline: none; border-color: var(--ifk-brown); box-shadow: var(--ifk-ring); }
+.search kbd { position: absolute; right: 10px; padding: 1px 6px; border: 1px solid var(--ifk-rule-strong); border-radius: 5px; background: var(--ifk-paper); font: 600 12px var(--ifk-f-mono); color: var(--ifk-ink-3); }
+
+/* bouton icône (notifications, déconnexion) */
+.iconbtn {
+  position: relative; display: grid; place-items: center;
+  width: 40px; height: 40px;
+  border: 1px solid var(--ifk-rule-strong); border-radius: var(--ifk-r-ctl);
+  background: var(--ifk-sheet); color: var(--ifk-ink-2); cursor: pointer;
+  transition: border-color var(--ifk-dur-fast) ease-out, color var(--ifk-dur-fast) ease-out;
+}
+.iconbtn:hover { border-color: var(--ifk-brown-3); color: var(--ifk-ink); }
+.iconbtn__dot { position: absolute; top: -6px; right: -6px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--ifk-red); color: #fff; font: 700 11px/19px var(--ifk-f-mono); text-align: center; }
+
+/* utilisateur connecté */
+.who { display: flex; align-items: center; gap: 10px; }
+.who__initials { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--ifk-brown); color: var(--ifk-gold); font: 700 13.5px var(--ifk-f-mono); }
+.who__text { display: flex; flex-direction: column; line-height: 1.25; }
+.who__text strong { font-size: 14px; }
+.who__text span { font-size: 12.5px; color: var(--ifk-ink-3); }
+
+/* mention démo (profil demo de l'API) */
+.demo-badge { padding: 4px 9px; border: 1.5px dashed var(--ifk-red-line); border-radius: 7px; font: 700 12px var(--ifk-f-stamp); letter-spacing: .1em; text-transform: uppercase; color: var(--ifk-red); white-space: nowrap; }
+
+@media (max-width: 1023px) {
+  .topbar { padding: 0 20px; }
+  .topbar__menu { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 1px solid var(--ifk-rule-strong); border-radius: var(--ifk-r-ctl); background: var(--ifk-sheet); cursor: pointer; }
+  .topbar__mobile-logo { display: block; flex: none; width: 58px; color: var(--ifk-brown); }
+  .app--client .topbar__menu { display: none; }
+}
+
+@media (max-width: 760px) {
+  .search, .who__text, .demo-badge { display: none; }
+  .topbar__right { gap: 10px; }
+  /* sans flou sur la barre du haut, sinon la barre du bas en fixed reste coincée dedans */
+  .app--client .topbar { backdrop-filter: none; background: var(--ifk-paper); }
+}
