@@ -1,0 +1,16 @@
+# Front IFRIK servi par nginx. Le backend tourne à part (dépôt backend, API sur le port 8080 de la machine).
+#   Construire et lancer : docker compose up -d --build
+#   Puis ouvrir          : http://localhost:3000
+services:
+  web:
+    build:
+      context: .
+      args:
+        VITE_DEMO_MODE: "true"
+    environment:
+      IFRIK_BACKEND_URL: http://host.docker.internal:8080
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:3000:80"
+    restart: unless-stopped
