@@ -1,0 +1,16 @@
+/* Sens du transfert (pays de départ ⇄ pays d'arrivée) */
+.direction { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 10px; }
+.direction__swap {
+  display: grid; place-items: center; width: 42px; height: 46px;
+  border: 1px solid var(--ifk-rule-strong); border-radius: var(--ifk-r-ctl);
+  background: #fff; color: var(--ifk-ink-2); cursor: pointer;
+  transition: transform var(--ifk-dur-mid) var(--ifk-ease-out), border-color var(--ifk-dur-fast) ease-out, color var(--ifk-dur-fast) ease-out;
+}
+.direction__swap:hover { border-color: var(--ifk-brown); color: var(--ifk-ink); }
+.direction__swap.is-turned { transform: rotate(180deg); }
+
+@media (max-width: 760px) {
+  .direction { grid-template-columns: minmax(0, 1fr); }
+  .direction__swap { justify-self: center; transform: rotate(90deg); }
+  .direction__swap.is-turned { transform: rotate(270deg); }
+}
