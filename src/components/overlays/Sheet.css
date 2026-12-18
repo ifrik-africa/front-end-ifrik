@@ -1,0 +1,13 @@
+/* Carte */
+.sheet { min-width: 0; background: var(--ifk-sheet); border: 1px solid var(--ifk-rule); border-radius: var(--ifk-r-sheet); box-shadow: var(--ifk-shadow-sheet); }
+.sheet__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 18px 20px 14px; }
+.sheet__head h2 { font-size: 17.5px; font-weight: 700; letter-spacing: -.01em; }
+.sheet__hint { font-size: 13px; color: var(--ifk-ink-3); }
+.sheet__body { padding: 0 20px 18px; }
+.sheet__foot { padding: 12px 20px 16px; border-top: 1px solid var(--ifk-rule); font-size: 13px; color: var(--ifk-ink-3); }
+.count-badge { padding: 5px 9px; border-radius: 999px; background: var(--ifk-red-bg); color: var(--ifk-red); font: 700 12.5px/1 var(--ifk-f-mono); }
+
+@media (max-width: 760px) {
+  .sheet__head { padding: 16px 16px 12px; }
+  .sheet__body { padding: 0 16px 16px; }
+}

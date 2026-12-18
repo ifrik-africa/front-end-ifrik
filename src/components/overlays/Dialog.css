@@ -1,0 +1,21 @@
+/* Fenêtre de décision (motif obligatoire) */
+.dialog {
+  position: fixed; inset: 0; z-index: 50;
+  width: min(520px, calc(100vw - 32px)); height: fit-content; max-height: calc(100vh - 48px); margin: auto;
+  padding: 0; overflow: auto;
+  border: 1px solid var(--ifk-rule); border-radius: var(--ifk-r-sheet);
+  background: var(--ifk-sheet); color: var(--ifk-ink);
+  box-shadow: 0 30px 60px -20px rgba(30, 18, 10, .55);
+}
+.dialog::backdrop { background: rgba(30, 18, 10, .45); }
+.dialog__head { padding: 20px 22px 4px; }
+.dialog__head h2 { font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+.dialog__head p { margin-top: 4px; font-size: 14px; color: var(--ifk-ink-2); }
+.dialog__body { display: flex; flex-direction: column; gap: 14px; padding: 14px 22px 4px; }
+.dialog__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 18px 22px 20px; }
+
+/* fenêtre en panneau du bas */
+@media (max-width: 760px) {
+  .dialog { width: 100%; max-width: none; margin: auto 0 0; border-radius: 16px 16px 0 0; }
+  .dialog__foot .btn { flex: 1; }
+}

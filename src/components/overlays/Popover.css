@@ -1,0 +1,9 @@
+/* Panneau déroulant (notifications, compte) ; apparition dans animations.css */
+.has-popover { position: relative; }
+.popover {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 30;
+  width: min(380px, calc(100vw - 24px)); max-height: 70vh; overflow: auto;
+  background: var(--ifk-sheet); border: 1px solid var(--ifk-rule); border-radius: var(--ifk-r-sheet);
+  box-shadow: var(--ifk-shadow-pop);
+}
+.popover .sheet__head { position: sticky; top: 0; background: var(--ifk-sheet); }
