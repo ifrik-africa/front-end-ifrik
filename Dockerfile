@@ -8,6 +8,8 @@ RUN --mount=type=cache,target=/root/.npm npm ci
 COPY . .
 ARG VITE_DEMO_MODE=true
 ARG VITE_API_URL=
+ARG VITE_OIDC_AUTHORITY=http://localhost:8081/realms/ifrik
+ARG VITE_OIDC_CLIENT_ID=ifrik-web
 RUN npm run build
 
 FROM nginx:stable-alpine
