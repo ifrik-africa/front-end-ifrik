@@ -1,22 +1,27 @@
 /* Tons des statuts */
-/* data-status reprend la valeur de l'API (transfert, KYC, justificatif), data-type celle d'une notification */
+/* data-status reprend la valeur de l'API (transfert, KYC, justificatif, agence, portefeuille, UV), data-type celle d'une notification */
 
 [data-status="PROOF_SUBMITTED"], [data-status="PROCESSING"], [data-status="SUBMITTED"],
-[data-type="TRANSFER_PROCESSING"],
+[data-status="PENDING"], [data-status="TO_CHOOSE"],
+[data-type="TRANSFER_PROCESSING"], [data-type="WALLET_PIN_RESET"],
 .status--gold, .chip--gold, .notice--gold, .stamp--gold {
   --tone: var(--ifk-gold-ink); --tone-bg: var(--ifk-gold-tint); --tone-line: var(--ifk-gold-line);
   --tone-dot: var(--ifk-gold); --tone-ring: var(--ifk-gold-ring);
 }
 
-[data-status="DEPOSIT_TO_COMPLETE"], [data-status="COMPLEMENT_REQUESTED"],
+[data-status="DEPOSIT_TO_COMPLETE"], [data-status="COMPLEMENT_REQUESTED"], [data-status="EXPIRED"],
 [data-type="KYC_COMPLEMENT_REQUESTED"], [data-type="DEPOSIT_PROOF_REFUSED"],
+[data-type="UV_BALANCE_LOW"], [data-type="WALLET_WITHDRAWAL_TO_CONFIRM"],
 .chip--amber, .notice--amber, .alert--amber {
   --tone: var(--ifk-amber); --tone-bg: var(--ifk-amber-bg); --tone-line: var(--ifk-amber-line);
   --tone-dot: var(--ifk-amber-dot); --tone-ring: var(--ifk-amber);
 }
 
 [data-status="DEPOSIT_CONFIRMED"], [data-status="PAID"], [data-status="VALIDATED"], [data-status="ACCEPTED"],
+[data-status="ACTIVE"], [data-status="APPROVED"], [data-status="CONFIRMED"], [data-status="SET"],
 [data-type="KYC_VALIDATED"], [data-type="DEPOSIT_CONFIRMED"], [data-type="TRANSFER_PAID"],
+[data-type="UV_REQUEST_APPROVED"], [data-type="UV_RECEIVED"], [data-type="WALLET_DEPOSIT_RECEIVED"],
+[data-type="WALLET_MONEY_RECEIVED"], [data-type="WALLET_PAYMENT_RECEIVED"], [data-type="WALLET_WITHDRAWAL_CONFIRMED"],
 [data-availability="AVAILABLE"],
 .chip--green, .notice--green, .stamp--green, .mini-stamp--green {
   --tone: var(--ifk-green); --tone-bg: var(--ifk-green-bg); --tone-line: var(--ifk-green-line);
@@ -24,7 +29,9 @@
 }
 
 [data-status="CANCELLED"], [data-status="REJECTED"], [data-status="REFUSED"],
+[data-status="SUSPENDED"], [data-status="BLOCKED"],
 [data-type="KYC_REJECTED"], [data-type="TRANSFER_CANCELLED"], [data-type="TRANSFER_REJECTED"],
+[data-type="UV_REQUEST_REJECTED"], [data-type="WALLET_WITHDRAWAL_REFUSED"], [data-type="WALLET_PIN_BLOCKED"],
 .chip--red, .notice--red, .stamp--red, .mini-stamp--red, .alert--red {
   --tone: var(--ifk-red); --tone-bg: var(--ifk-red-bg); --tone-line: var(--ifk-red-line);
   --tone-dot: var(--ifk-red-dot); --tone-ring: var(--ifk-red);
