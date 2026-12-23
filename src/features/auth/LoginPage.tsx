@@ -2,11 +2,21 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import { signIn } from '../../api/auth'
+import { OIDC_AUTHORITY } from '../../auth/oidc'
 import { sessionStore } from '../../auth/session'
 import { Button } from '../../components/actions/Button'
 import { Notice } from '../../components/feedback/Notice'
 import { DEMO_MODE } from '../../layout/Topbar'
 import { DemoAccounts } from './DemoAccounts'
+
+/** machine de Keycloak, rappelée quand elle ne répond pas (réglage à vérifier) */
+function keycloakHost(): string {
+  try {
+    return new URL(OIDC_AUTHORITY).host
+  } catch {
+    return OIDC_AUTHORITY
+  }
+}
 
 export function LoginPage() {
   const location = useLocation()
@@ -44,7 +54,7 @@ export function LoginPage() {
       )}
       {failed && (
         <Notice tone="red" live title="Connexion impossible">
-          Le service de connexion ne répond pas. Réessayez dans un instant.
+          Le service de connexion ({keycloakHost()}) ne répond pas. Réessayez dans un instant.
         </Notice>
       )}
 
