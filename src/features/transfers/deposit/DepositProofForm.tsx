@@ -21,9 +21,11 @@ const MAX_BYTES = 5 * 1024 * 1024
 interface Props {
   transfer: TransferView
   points: CollectionPoint[]
+  /** numéro de la section dans le formulaire de dépôt */
+  n?: number
 }
 
-export function DepositProofForm({ transfer, points }: Props) {
+export function DepositProofForm({ transfer, points, n = 2 }: Props) {
   const available = points.filter((p) => p.availability === 'AVAILABLE')
   const [file, setFile] = useState<File | null>(null)
   const [fileError, setFileError] = useState<string>()
@@ -82,7 +84,7 @@ export function DepositProofForm({ transfer, points }: Props) {
 
   return (
     <form onSubmit={submit} noValidate>
-      <FormSection n={2} title="Envoyer le justificatif" last>
+      <FormSection n={n} title="Envoyer le justificatif" last>
       {globalError && (
         <Notice tone="red" live title="Envoi impossible">
           {errorMessage(mutation.error)}
