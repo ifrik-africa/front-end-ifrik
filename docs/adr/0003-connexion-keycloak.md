@@ -26,19 +26,25 @@ Espace d'arrivée selon le rôle : client `/`, agent `/guichet`, super partenair
 * Client Keycloak `ifrik-web` : public, PKCE obligatoire, pas de secret dans le front.
 * Les jetons sont gardés dans le `localStorage` : la session est la même dans tous les onglets.
 * Le jeton d'accès est ajouté à chaque appel ; il est renouvelé 30 secondes avant son expiration avec le jeton de rafraîchissement (`src/auth/tokens.ts`).
-* Keycloak n'accepte chaque jeton de rafraîchissement qu'une fois : un verrou du navigateur (`ifrik.renew`) fait qu'un seul onglet renouvelle à la fois, les autres relisent le jeton neuf.
+* Keycloak n'accepte chaque jeton de rafraîchissement qu'une fois : un verrou du navigateur (`ifrik.renew`) fait qu'un seul onglet renouvelle à la fois, les autres relisent le jeton neuf. Sans verrou (page hors HTTPS), un onglet dont le renouvellement est refusé relit d'abord le jeton enregistré par un autre onglet avant de fermer la session.
 * Une réponse 401 de l'API ferme la session et renvoie à la connexion.
+
+## Sans HTTPS
+
+Hors HTTPS et hors `localhost`, le navigateur ne fournit ni `crypto.subtle` (empreinte SHA-256 du code PKCE), ni `crypto.randomUUID` (clés d'idempotence des opérations), ni le verrou entre onglets, ni `navigator.clipboard`. `src/utils/webCrypto.ts` calcule SHA-256 et les UUID quand ils manquent, et le bouton « Copier » passe par une zone de texte temporaire. En HTTPS, ce sont les fonctions du navigateur qui servent.
 
 ## Configuration
 
-| Variable | Rôle | Valeur locale |
+| Réglage | Rôle | Valeur locale |
 |---|---|---|
-| `VITE_OIDC_AUTHORITY` | adresse du realm | `http://localhost:8081/realms/ifrik` |
-| `VITE_OIDC_CLIENT_ID` | client Keycloak | `ifrik-web` |
+| `IFRIK_KEYCLOAK_PUBLIC_URL` (conteneur) | adresse de Keycloak, lue au démarrage par `/config.js` | vide |
+| `VITE_OIDC_AUTHORITY` (construction) | adresse du realm quand le conteneur ne la donne pas | vide |
+| `VITE_OIDC_CLIENT_ID` (construction) | client Keycloak | `ifrik-web` |
 
-Ces variables sont lues à la construction : dans Docker, ce sont des arguments de l'image.
+Ordre de lecture (`src/auth/keycloak.ts`) : `IFRIK_KEYCLOAK_PUBLIC_URL` du conteneur, puis `VITE_OIDC_AUTHORITY`, sinon la machine qui sert la page sur le port 8081 (réglage par défaut du backend). L'adresse peut être donnée seule (`https://auth.example.com`) ou avec le realm (`…/realms/ifrik`). Une seule image sert donc sur toutes les adresses, sans reconstruction. Elle doit être la même que `IFRIK_KEYCLOAK_PUBLIC_URL` du backend, qui fixe l'émetteur des jetons vérifié par l'API.
 
 ## Consequences
 
 * L'adresse de retour `/connexion/retour` doit figurer dans les adresses autorisées du client `ifrik-web` pour chaque domaine où le front est publié.
+* Le relais `/api` de nginx transmet l'adresse vue par le navigateur (`X-Forwarded-Host`, `X-Forwarded-Proto`) : avec le réglage `forward-headers-strategy` du backend, les envois du front restent du même site, sans liste CORS à tenir.
 * La page de connexion est celle de Keycloak : son habillage se règle côté Keycloak (thème du realm), pas dans ce dépôt.
