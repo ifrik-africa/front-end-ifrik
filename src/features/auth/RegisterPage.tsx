@@ -1,7 +1,7 @@
-// Création d'un compte client
+// Création d'un compte client, puis connexion sur la page Keycloak avec l'e-mail choisi
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { useRegister } from '../../api/auth'
+import { signIn, useRegister } from '../../api/auth'
 import { errorCode, errorMessage, fieldErrors } from '../../api/errors'
 import type { RegisterRequest } from '../../api/types'
 import { Button } from '../../components/actions/Button'
@@ -13,6 +13,8 @@ const FIELDS = Object.keys(EMPTY)
 
 export function RegisterPage() {
   const [form, setForm] = useState<RegisterRequest>(EMPTY)
+  /** compte créé : 'redirect' pendant l'ouverture de Keycloak, 'manual' s'il ne répond pas */
+  const [created, setCreated] = useState<'redirect' | 'manual' | null>(null)
   const mutation = useRegister()
 
   const errors = fieldErrors(mutation.error)
@@ -26,13 +28,40 @@ export function RegisterPage() {
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    mutation.mutate({
-      firstNames: form.firstNames.trim(),
-      lastName: form.lastName.trim(),
-      phone: form.phone.replace(/\s/g, ''),
-      email: form.email.trim(),
-      password: form.password,
-    })
+    const email = form.email.trim()
+    mutation.mutate(
+      {
+        firstNames: form.firstNames.trim(),
+        lastName: form.lastName.trim(),
+        phone: form.phone.replace(/\s/g, ''),
+        email,
+        password: form.password,
+      },
+      {
+        onSuccess: () => {
+          setCreated('redirect')
+          signIn({ loginHint: email }).catch(() => setCreated('manual'))
+        },
+      },
+    )
+  }
+
+  if (created) {
+    return (
+      <div className="auth__card">
+        <h1>Compte créé</h1>
+        <Notice tone="green" live title="Bienvenue chez IFRIK">
+          {created === 'redirect'
+            ? 'Ouverture de la page de connexion…'
+            : 'Connectez-vous avec votre e-mail et le mot de passe choisi.'}
+        </Notice>
+        {created === 'manual' && (
+          <p className="auth__switch">
+            <Link to="/connexion">Se connecter</Link>
+          </p>
+        )}
+      </div>
+    )
   }
 
   return (
