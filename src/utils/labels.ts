@@ -1,13 +1,20 @@
 // Libellés affichés pour les valeurs de l'API (le backend renvoie des codes, le front choisit le texte)
 import type {
+  AgencyStatus,
+  AgencyType,
   Availability,
   CollectionChannel,
   DepositProofStatus,
   KycState,
   PayoutMethod,
+  PinStatus,
   Role,
   TimelineEntry,
   TransferStatus,
+  UvOperationType,
+  UvRequestStatus,
+  WalletStatus,
+  WithdrawalStatus,
 } from '../api/types'
 
 const COUNTRIES: Record<string, string> = { TD: 'Tchad', CM: 'Cameroun' }
@@ -57,7 +64,61 @@ export const CHANNEL: Record<CollectionChannel, string> = {
 export const ROLE: Record<Role, string> = {
   CLIENT: 'Client',
   OPERATOR: 'Opérateur',
+  SUPER_PARTNER: 'Super partenaire',
+  AGENT: 'Agent',
   ADMIN: 'Admin',
+}
+
+/** opérations du grand livre (relevés du portefeuille, des agences et des commissions) */
+export const UV_OPERATION: Record<UvOperationType, string> = {
+  ISSUE: "Vente d'UV par IFRIK",
+  SUPPLY: 'Approvisionnement en UV',
+  RETURN: "Retour d'UV",
+  CASH_IN: "Encaissement d'un transfert",
+  CASH_OUT: "Paiement d'un transfert",
+  DEPOSIT: "Dépôt d'espèces",
+  WITHDRAWAL: "Retrait d'espèces",
+  P2P: 'Envoi entre portefeuilles',
+  MERCHANT_PAYMENT: 'Paiement marchand',
+  TRANSFER_PAYMENT: "Paiement d'un transfert IFRIK",
+  FEE: 'Frais',
+  TAX: 'Taxe',
+  COMMISSION: 'Commission',
+  COMMISSION_PAYOUT: 'Commissions converties en UV',
+}
+
+export const AGENCY_TYPE: Record<AgencyType, string> = {
+  SUPER_PARTNER: 'Super partenaire',
+  AGENT: 'Agent',
+}
+
+export const AGENCY_STATUS: Record<AgencyStatus, string> = {
+  ACTIVE: 'Active',
+  SUSPENDED: 'Suspendue',
+}
+
+export const UV_REQUEST_STATUS: Record<UvRequestStatus, string> = {
+  PENDING: 'En attente',
+  APPROVED: 'Acceptée',
+  REJECTED: 'Refusée',
+}
+
+export const WALLET_STATUS: Record<WalletStatus, string> = {
+  ACTIVE: 'Actif',
+  SUSPENDED: 'Suspendu',
+}
+
+export const PIN_STATUS: Record<PinStatus, string> = {
+  SET: 'Défini',
+  BLOCKED: 'Bloqué',
+  TO_CHOOSE: 'À choisir',
+}
+
+export const WITHDRAWAL_STATUS: Record<WithdrawalStatus, string> = {
+  PENDING: 'À confirmer',
+  CONFIRMED: 'Confirmé',
+  REFUSED: 'Refusé',
+  EXPIRED: 'Expiré',
 }
 
 export const AVAILABILITY: Record<Availability, string> = {
@@ -103,7 +164,7 @@ export function timelineLabel(e: TimelineEntry): string {
   }
 }
 
-/** auteur d'une entrée : YOU, IFRIK (client) ; CLIENT, STAFF, SYSTEM (back-office) */
+/** auteur d'une entrée : YOU, IFRIK (client) ; CLIENT, STAFF, AGENCY, SYSTEM (back-office) */
 export function actorLabel(actor: string, actorName?: string | null): string {
   if (actorName) return actorName
   switch (actor) {
@@ -115,6 +176,8 @@ export function actorLabel(actor: string, actorName?: string | null): string {
       return 'Client'
     case 'STAFF':
       return 'Opérateur'
+    case 'AGENCY':
+      return 'Agence IFRIK'
     case 'SYSTEM':
       return 'Système'
     default:

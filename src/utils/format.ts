@@ -14,6 +14,11 @@ export function formatAmount(value: number | null | undefined): string {
   return number.format(value)
 }
 
+/** relevé : 5000 → « + 5 000 », -5000 → « − 5 000 » */
+export function signedAmount(value: number): string {
+  return `${value < 0 ? '−' : '+'} ${formatAmount(Math.abs(value))}`
+}
+
 /** 1015000 → « 1 015 000 XAF » */
 export function formatXaf(value: number | null | undefined): string {
   return value === null || value === undefined ? '—' : `${formatAmount(value)} XAF`
@@ -96,6 +101,12 @@ export function initials(name: string | null | undefined): string {
 export function parseAmount(raw: string): number | null {
   const digits = raw.replace(/\D/g, '')
   return digits ? Number(digits) : null
+}
+
+/** montant en cours de saisie : chiffres seulement, groupés par milliers (« 1500000 » → « 1 500 000 ») */
+export function typedAmount(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 10)
+  return digits ? formatAmount(Number(digits)) : ''
 }
 
 /** numéro court d'une référence (IFK-2612-0457 → 0457) */

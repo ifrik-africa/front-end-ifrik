@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { formatAge, formatAmount, formatLocalDate, formatRate, formatSize, initials, parseAmount, todayIso } from './format'
+import {
+  formatAge,
+  formatAmount,
+  formatLocalDate,
+  formatRate,
+  formatSize,
+  initials,
+  parseAmount,
+  signedAmount,
+  todayIso,
+  typedAmount,
+} from './format'
 
 const nbsp = (s: string) => s.replace(/[\u202f\u00a0]/g, ' ')
 
@@ -32,6 +43,18 @@ describe('format', () => {
   it('lit un montant saisi avec des espaces', () => {
     expect(parseAmount('1 000 000')).toBe(1000000)
     expect(parseAmount('')).toBeNull()
+  })
+
+  it('signe les mouvements du relevé', () => {
+    expect(nbsp(signedAmount(-5000))).toBe('− 5 000')
+    expect(nbsp(signedAmount(100000))).toBe('+ 100 000')
+  })
+
+  it('regroupe un montant pendant la saisie', () => {
+    expect(nbsp(typedAmount('15000'))).toBe('15 000')
+    expect(nbsp(typedAmount('1a2 5'))).toBe('125')
+    expect(typedAmount('abc')).toBe('')
+    expect(typedAmount('123456789012').replace(/\D/g, '')).toHaveLength(10)
   })
 
   it('formate les tailles et les initiales', () => {
