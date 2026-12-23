@@ -1,5 +1,6 @@
 /* Tableaux */
-.table-wrap { overflow-x: auto; }
+/* position : garde les textes masqués (lecteurs d'écran) dans la zone qui défile */
+.table-wrap { position: relative; overflow-x: auto; }
 .register { width: 100%; border-collapse: collapse; font-size: 14px; }
 .register th {
   padding: 10px; border-top: 1px solid var(--ifk-rule); border-bottom: 1px solid var(--ifk-rule-strong);
