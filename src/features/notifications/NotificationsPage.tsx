@@ -1,4 +1,4 @@
-// Toutes les notifications du client, filtre « non lues »
+// Toutes les notifications de l'utilisateur (client, agent, super partenaire), filtre « non lues »
 import { useState } from 'react'
 import { errorMessage } from '../../api/errors'
 import { useMarkAllRead, useNotifications } from '../../api/notifications'

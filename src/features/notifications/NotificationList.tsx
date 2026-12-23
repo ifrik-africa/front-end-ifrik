@@ -2,6 +2,7 @@
 import { Link } from 'react-router'
 import { useMarkRead } from '../../api/notifications'
 import type { Notification } from '../../api/types'
+import { useSession } from '../../auth/useSession'
 import { Empty } from '../../components/feedback/Empty'
 import { Icon } from '../../components/brand/Icon'
 import { SkeletonBlock } from '../../components/feedback/Skeleton'
@@ -17,6 +18,7 @@ interface NotificationListProps {
 
 export function NotificationList({ items, loading, onOpen }: NotificationListProps) {
   const markRead = useMarkRead()
+  const role = useSession()?.user.role
 
   if (loading) return <SkeletonBlock lines={3} />
   if (items.length === 0) return <Empty title="Aucune notification" icon="bell" />
@@ -24,7 +26,7 @@ export function NotificationList({ items, loading, onOpen }: NotificationListPro
   return (
     <ul className="notifs">
       {items.map((n) => {
-        const t = notificationText(n)
+        const t = notificationText(n, role)
         const open = () => {
           if (!n.read) markRead.mutate(n.id)
           onOpen?.()
