@@ -35,7 +35,7 @@ Les décisions sont dans `docs/adr/` : l'ADR 0001 (pile technique et architectur
 
 L'application s'ouvre sur `http://localhost:5173`. Le serveur de développement relaie `/api` vers le backend : pas de réglage CORS à faire.
 
-Pour une autre adresse de backend, copier `.env.example` en `.env` et changer `IFRIK_BACKEND_URL`. L'adresse de Keycloak se règle avec `VITE_OIDC_AUTHORITY` (realm `ifrik`) et `VITE_OIDC_CLIENT_ID` (client `ifrik-web`). Le fichier `.env` n'est jamais versionné.
+Pour une autre adresse de backend, copier `.env.example` en `.env` et changer `IFRIK_BACKEND_URL`. L'adresse de Keycloak se règle avec `VITE_OIDC_AUTHORITY` (realm `ifrik`) et `VITE_OIDC_CLIENT_ID` (client `ifrik-web`) ; vide, c'est la machine qui sert la page, sur le port 8081. Le fichier `.env` n'est jamais versionné.
 
 ## Avec Docker
 
@@ -43,7 +43,34 @@ Pour une autre adresse de backend, copier `.env.example` en `.env` et changer `I
 docker compose up -d --build
 ```
 
-Le front est servi par nginx sur `http://localhost:3000` et relaie `/api` vers le backend de la machine (port 8080). En déploiement, la variable `IFRIK_BACKEND_URL` de l'image indique l'adresse du backend (par défaut `http://api:8080`, le service du docker compose du backend). L'adresse de Keycloak est fixée à la construction de l'image par les arguments `VITE_OIDC_AUTHORITY` et `VITE_OIDC_CLIENT_ID` ; l'adresse `/connexion/retour` du domaine publié doit être autorisée dans le client `ifrik-web`.
+Le front est servi par nginx sur `http://localhost:3000` (et `http://<adresse-de-la-machine>:3000` depuis un autre appareil). Il relaie `/api` vers le backend de la machine (port 8080) et cherche Keycloak sur la machine qui sert la page, port 8081. Les adresses se donnent au démarrage du conteneur (voir « Mise en ligne ») : pas besoin de reconstruire l'image.
+
+## Mise en ligne
+
+La même image sert partout, y compris celle publiée par l'action GitHub « Publish frontend image ». Deux variables du conteneur :
+
+| Variable | Rôle | Valeur |
+|---|---|---|
+| `IFRIK_KEYCLOAK_PUBLIC_URL` | adresse publique de Keycloak | la même que `IFRIK_KEYCLOAK_PUBLIC_URL` du backend, par exemple `https://auth.example.com` ; vide : la machine qui sert la page, port 8081 |
+| `IFRIK_BACKEND_URL` | API vers laquelle nginx relaie `/api` | `http://api:8080` (valeur par défaut) quand le front est dans le réseau Docker du backend, sinon l'adresse de l'API, par exemple `https://api.example.com` |
+
+Exemple, front lancé dans le réseau Docker du backend (`backend_default` quand le backend est dans un dossier `backend`) :
+
+```powershell
+docker run -d --name ifrik-web --network backend_default -p 3000:80 -e IFRIK_KEYCLOAK_PUBLIC_URL=https://auth.example.com ghcr.io/ifrik-africa/front-end-ifrik:latest
+```
+
+Côté backend, pour chaque adresse où le front est publié (par exemple `https://ifrik.example.com`) :
+
+1. Keycloak : ajouter `https://ifrik.example.com/*` aux « Valid redirect URIs » du client `ifrik-web`, « Web origins » restant à `+`. Sans cela, Keycloak répond « Paramètre invalide : redirect_uri ».
+2. API : rien à régler quand `/api` passe par le relais du front, qui transmet l'adresse vue par le navigateur (`X-Forwarded-Host`, `X-Forwarded-Proto`), y compris derrière un proxy HTTPS. Si `IFRIK_BACKEND_URL` vise une API sur un autre domaine, ajouter l'adresse du front à `IFRIK_CORS_ALLOWED_ORIGINS`.
+
+Sans HTTPS (adresse IP, démonstration sur un réseau local) :
+
+* le front fonctionne : hors HTTPS, le navigateur ne fournit pas l'empreinte SHA-256 de la connexion, les identifiants aléatoires ni le presse-papiers ; le front les remplace (`src/utils/webCrypto.ts`, bouton « Copier ») ;
+* Keycloak doit être joignable à l'adresse de la machine : dans le backend, `IFRIK_KEYCLOAK_PUBLIC_URL=http://<adresse>:8081` et le port 8081 ouvert (il est publié sur `127.0.0.1` par défaut) ;
+* sur une adresse publique, Keycloak exige le HTTPS (réglage « Require SSL » du realm `ifrik`) ;
+* les mots de passe circulent en clair : le HTTPS reste obligatoire avant d'ouvrir le service à de vrais clients.
 
 ## Comptes de démonstration
 
@@ -85,7 +112,7 @@ Les mots de passe sont ceux du `.env` du backend (`IFRIK_DEMO_*_PASSWORD` ; agen
 | `src/features` | un dossier par écran ou parcours : `auth`, `home`, `kyc`, `transfers`, `wallet`, `notifications`, `agent`, `partner`, `agency`, `backoffice`, `admin` |
 | `src/layout` | gabarits client, réseau (agent et super partenaire) et back-office, rail, barre du haut |
 | `src/styles` | variables, base, statuts et animations |
-| `src/utils` | formats (montants, dates), libellés, petits hooks |
+| `src/utils` | formats (montants, dates), libellés, petits hooks, compléments de chiffrement hors HTTPS |
 
 ## Écrans
 

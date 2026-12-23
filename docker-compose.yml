@@ -1,18 +1,20 @@
 # Front IFRIK servi par nginx. Le backend tourne à part (dépôt backend : API sur le port 8080, Keycloak sur le 8081).
 #   Construire et lancer : docker compose up -d --build
-#   Puis ouvrir          : http://localhost:3000
+#   Puis ouvrir          : http://localhost:3000, ou http://<adresse-de-la-machine>:3000 depuis un autre appareil
 services:
   web:
     build:
       context: .
       args:
         VITE_DEMO_MODE: "true"
-        VITE_OIDC_AUTHORITY: http://localhost:8081/realms/ifrik
-        VITE_OIDC_CLIENT_ID: ifrik-web
     environment:
       IFRIK_BACKEND_URL: http://host.docker.internal:8080
+      # Adresse publique de Keycloak : la même que IFRIK_KEYCLOAK_PUBLIC_URL du backend.
+      # Vide : la machine qui sert la page, port 8081.
+      IFRIK_KEYCLOAK_PUBLIC_URL: ""
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "127.0.0.1:3000:80"
+      # ouvert aux autres appareils du réseau ; « 127.0.0.1:3000:80 » le réserve à cette machine
+      - "3000:80"
     restart: unless-stopped
