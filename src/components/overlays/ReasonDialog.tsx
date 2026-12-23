@@ -13,6 +13,8 @@ interface ReasonDialogProps {
   danger?: boolean
   reasonRequired?: boolean
   reasonLabel?: string
+  /** à qui le motif est montré */
+  reasonHelp?: string
   busy?: boolean
   error?: unknown
   onConfirm: (reason: string) => void
@@ -26,6 +28,7 @@ export function ReasonDialog({
   danger,
   reasonRequired = true,
   reasonLabel = 'Motif',
+  reasonHelp = 'Ce motif est visible par le client.',
   busy,
   error,
   onConfirm,
@@ -62,7 +65,7 @@ export function ReasonDialog({
       <Field
         label={reasonLabel}
         optional={!reasonRequired}
-        help={reasonRequired ? 'Ce motif est visible par le client.' : undefined}
+        help={reasonRequired ? reasonHelp : undefined}
         error={fieldError}
       >
         {(control) => (
