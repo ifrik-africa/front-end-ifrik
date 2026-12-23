@@ -1,14 +1,31 @@
-// Statut d'un transfert, d'un dossier KYC ou d'un justificatif (ton selon data-status)
-import type { DepositProofStatus, KycState, TransferStatus } from '../../api/types'
-import { KYC_STATUS, PROOF_STATUS, TRANSFER_STATUS } from '../../utils/labels'
+// Statut d'un transfert, d'un dossier KYC, d'un justificatif, d'une agence, d'un portefeuille… (ton selon data-status)
+import {
+  AGENCY_STATUS,
+  KYC_STATUS,
+  PIN_STATUS,
+  PROOF_STATUS,
+  TRANSFER_STATUS,
+  UV_REQUEST_STATUS,
+  WALLET_STATUS,
+  WITHDRAWAL_STATUS,
+} from '../../utils/labels'
 import './Status.css'
 
-type Kind = 'transfer' | 'kyc' | 'proof'
+const LABELS = {
+  transfer: TRANSFER_STATUS,
+  kyc: KYC_STATUS,
+  proof: PROOF_STATUS,
+  agency: AGENCY_STATUS,
+  uvRequest: UV_REQUEST_STATUS,
+  wallet: WALLET_STATUS,
+  pin: PIN_STATUS,
+  withdrawal: WITHDRAWAL_STATUS,
+}
+
+type Kind = keyof typeof LABELS
 
 function statusLabel(kind: Kind, status: string): string {
-  if (kind === 'transfer') return TRANSFER_STATUS[status as TransferStatus] ?? status
-  if (kind === 'kyc') return KYC_STATUS[status as KycState] ?? status
-  return PROOF_STATUS[status as DepositProofStatus] ?? status
+  return (LABELS[kind] as Record<string, string>)[status] ?? status
 }
 
 /** puce pour les tableaux et listes */
