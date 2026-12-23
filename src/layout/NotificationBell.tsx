@@ -5,7 +5,7 @@ import { Icon } from '../components/brand/Icon'
 import { Popover } from '../components/overlays/Popover'
 import { NotificationList } from '../features/notifications/NotificationList'
 
-function Recent({ close }: { close: () => void }) {
+function Recent({ close, to }: { close: () => void; to: string }) {
   const { data } = useNotifications({ page: 0, size: 5 })
   const markAll = useMarkAllRead()
   return (
@@ -19,7 +19,7 @@ function Recent({ close }: { close: () => void }) {
       </header>
       <NotificationList items={data?.items ?? []} loading={!data} onOpen={close} />
       <footer className="sheet__foot">
-        <Link to="/notifications" onClick={close}>
+        <Link to={to} onClick={close}>
           Toutes les notifications
         </Link>
       </footer>
@@ -27,7 +27,8 @@ function Recent({ close }: { close: () => void }) {
   )
 }
 
-export function NotificationBell() {
+/** to : page de toutes les notifications de l'espace courant */
+export function NotificationBell({ to = '/notifications' }: { to?: string }) {
   const { data: unread = 0 } = useUnreadCount()
   return (
     <Popover
@@ -45,7 +46,7 @@ export function NotificationBell() {
         </button>
       )}
     >
-      {(close) => <Recent close={close} />}
+      {(close) => <Recent close={close} to={to} />}
     </Popover>
   )
 }

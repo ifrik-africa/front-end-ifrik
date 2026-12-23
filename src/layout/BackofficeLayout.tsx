@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { Outlet } from 'react-router'
 import { useDashboard } from '../api/dashboard'
+import { useUvRequests } from '../api/network'
 import type { AuthUser } from '../api/types'
 import { useSession } from '../auth/useSession'
 import { Rail } from './Rail'
@@ -15,6 +16,7 @@ export function BackofficeLayout() {
   const user = session?.user as AuthUser
   const [menuOpen, setMenuOpen] = useState(false)
   const { data: dashboard } = useDashboard()
+  const { data: requests } = useUvRequests({ status: 'PENDING', page: 0, size: 1 }, 60_000)
 
   return (
     <div className="app">
@@ -24,6 +26,7 @@ export function BackofficeLayout() {
         onNavigate={() => setMenuOpen(false)}
         depositsToVerify={dashboard?.depositsToVerify.count}
         kycToReview={dashboard?.kycToReview.count}
+        uvRequests={requests?.totalElements}
       />
       {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} aria-hidden="true" />}
       <div className="main">

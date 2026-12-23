@@ -1,4 +1,4 @@
-// Rail du back-office : navigation par groupes, compteurs des files à traiter
+// Rail : navigation par groupes selon l'espace (back-office, super partenaire, guichet), compteurs des files à traiter
 import { Fragment } from 'react'
 import { NavLink } from 'react-router'
 import type { Role } from '../api/types'
@@ -26,9 +26,46 @@ interface RailProps {
   onNavigate: () => void
   depositsToVerify?: number
   kycToReview?: number
+  /** demandes d'UV en attente de décision */
+  uvRequests?: number
 }
 
-function groups(role: Role, deposits?: number, kyc?: number): NavGroup[] {
+const PRODUCT: Partial<Record<Role, string>> = { AGENT: 'Guichet', SUPER_PARTNER: 'Super partenaire' }
+
+function agencyItems(base: string): NavItem[] {
+  return [
+    { to: `${base}/uv`, label: 'Mes UV', icon: 'cash' },
+    { to: `${base}/commissions`, label: 'Commissions', icon: 'percent' },
+  ]
+}
+
+function groups(role: Role, deposits?: number, kyc?: number, requests?: number): NavGroup[] {
+  if (role === 'AGENT') {
+    return [
+      {
+        title: 'Guichet',
+        items: [
+          { to: '/guichet', label: 'Accueil', icon: 'dashboard', end: true },
+          { to: '/guichet/transferts', label: 'Transferts en espèces', icon: 'transfer' },
+          { to: '/guichet/portefeuilles', label: 'Portefeuilles clients', icon: 'wallet' },
+        ],
+      },
+      { title: 'Mon agence', items: agencyItems('/guichet') },
+    ]
+  }
+  if (role === 'SUPER_PARTNER') {
+    return [
+      { title: 'Pilotage', items: [{ to: '/partenaire', label: 'Tableau de bord', icon: 'dashboard', end: true }] },
+      {
+        title: 'Mon réseau',
+        items: [
+          { to: '/partenaire/agents', label: 'Agents', icon: 'network' },
+          { to: '/partenaire/demandes', label: "Demandes d'UV", icon: 'payout', count: requests },
+        ],
+      },
+      { title: 'Mon agence', items: agencyItems('/partenaire') },
+    ]
+  }
   const list: NavGroup[] = [
     { title: 'Pilotage', items: [{ to: '/bo', label: 'Tableau de bord', icon: 'dashboard', end: true }] },
     {
@@ -38,6 +75,15 @@ function groups(role: Role, deposits?: number, kyc?: number): NavGroup[] {
         { to: '/bo/transferts', label: 'Transferts', icon: 'transfer' },
         { to: '/bo/kyc', label: 'Dossiers KYC', icon: 'userCheck', count: kyc },
         { to: '/bo/clients', label: 'Clients', icon: 'users' },
+      ],
+    },
+    {
+      title: 'Réseau',
+      items: [
+        { to: '/bo/reseau', label: 'Agences et UV', icon: 'network' },
+        { to: '/bo/demandes-uv', label: "Demandes d'UV", icon: 'payout', count: requests },
+        { to: '/bo/marchands', label: 'Marchands', icon: 'cash' },
+        { to: '/bo/bareme', label: 'Barème des opérations', icon: 'percent' },
       ],
     },
   ]
@@ -56,15 +102,15 @@ function groups(role: Role, deposits?: number, kyc?: number): NavGroup[] {
   return list
 }
 
-export function Rail({ role, open, onNavigate, depositsToVerify, kycToReview }: RailProps) {
+export function Rail({ role, open, onNavigate, depositsToVerify, kycToReview, uvRequests }: RailProps) {
   return (
     <nav className={open ? 'rail is-open' : 'rail'} aria-label="Navigation principale" id="rail">
       <div className="rail__brand">
         <LogoWordmark className="rail__wordmark" />
-        <span className="rail__product">Back-office</span>
+        <span className="rail__product">{PRODUCT[role] ?? 'Back-office'}</span>
       </div>
       <div className="rail__nav">
-        {groups(role, depositsToVerify, kycToReview).map((g) => (
+        {groups(role, depositsToVerify, kycToReview, uvRequests).map((g) => (
           <Fragment key={g.title}>
             <span className="rail__group">{g.title}</span>
             {g.items.map((i) => (
