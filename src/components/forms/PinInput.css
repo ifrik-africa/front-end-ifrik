@@ -1,0 +1,3 @@
+/* Code PIN et code de retrait : chiffres espacés, centrés */
+.field .input-pin input { height: 54px; font: 600 22px var(--ifk-f-mono); letter-spacing: .5em; text-align: center; }
+.field .input-pin input::placeholder { letter-spacing: .3em; }
