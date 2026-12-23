@@ -1,9 +1,14 @@
 // Connexion Keycloak (OpenID Connect, code + PKCE) ; les jetons sont gardés dans le navigateur
 import { UserManager, WebStorageStateStore } from 'oidc-client-ts'
+import { keycloakAuthority } from './keycloak'
 
 const origin = window.location.origin
 
-export const OIDC_AUTHORITY: string = import.meta.env.VITE_OIDC_AUTHORITY || 'http://localhost:8081/realms/ifrik'
+export const OIDC_AUTHORITY: string = keycloakAuthority(
+  window.IFRIK_CONFIG?.keycloakUrl,
+  import.meta.env.VITE_OIDC_AUTHORITY,
+  window.location,
+)
 export const OIDC_CLIENT_ID: string = import.meta.env.VITE_OIDC_CLIENT_ID || 'ifrik-web'
 
 export const oidc = new UserManager({

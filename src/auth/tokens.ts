@@ -21,6 +21,12 @@ async function renew(): Promise<string | null> {
     return renewed?.access_token ?? null
   } catch (err) {
     if (err instanceof ErrorResponse) {
+      // sans verrou entre onglets (adresse sans HTTPS), un autre onglet a pu utiliser ce jeton juste avant
+      if (!navigator.locks) {
+        await new Promise((resolve) => setTimeout(resolve, 1500))
+        const latest = await oidc.getUser()
+        if (latest && fresh(latest)) return latest.access_token
+      }
       // session Keycloak terminée (expirée, révoquée, compte désactivé)
       await oidc.removeUser()
       sessionStore.end('expired')
