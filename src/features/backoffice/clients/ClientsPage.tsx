@@ -1,8 +1,8 @@
-// Clients inscrits : recherche, statut d'identité, état du compte
+// Clients inscrits : recherche, statut d'identité, état du compte, accès au portefeuille
 import { useState } from 'react'
 import { useClients } from '../../../api/clients'
 import { errorMessage } from '../../../api/errors'
-import { Button } from '../../../components/actions/Button'
+import { Button, ButtonLink } from '../../../components/actions/Button'
 import { Empty } from '../../../components/feedback/Empty'
 import { Field } from '../../../components/forms/Field'
 import { Filters } from '../../../components/forms/Filters'
@@ -68,6 +68,9 @@ export function ClientsPage() {
                     Inscrit le
                   </SortHeader>
                   <th>Compte</th>
+                  <th>
+                    <span className="sr">Portefeuille</span>
+                  </th>
                 </>
               }
             >
@@ -81,6 +84,13 @@ export function ClientsPage() {
                   <td>{formatDate(c.createdAt)}</td>
                   <td>
                     <MiniStamp tone={c.enabled ? 'green' : 'red'}>{c.enabled ? 'Actif' : 'Désactivé'}</MiniStamp>
+                  </td>
+                  <td>
+                    {c.kycStatus === 'VALIDATED' && (
+                      <ButtonLink to={`/bo/clients/${c.id}/portefeuille`} size="sm" variant="ghost" icon="wallet">
+                        Portefeuille
+                      </ButtonLink>
+                    )}
                   </td>
                 </Row>
               ))}
