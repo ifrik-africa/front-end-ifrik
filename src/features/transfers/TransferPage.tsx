@@ -1,4 +1,5 @@
-// Suivi d'un transfert par le client : étapes, dépôt à faire, justificatifs, chronologie, annulation
+// Suivi d'un transfert par le client : étapes, dépôt à faire (justificatif, portefeuille, agent), code de retrait,
+// justificatifs, chronologie, annulation
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { errorCode, errorMessage } from '../../api/errors'
@@ -24,6 +25,8 @@ import { formatDateTime, formatLocalDate } from '../../utils/format'
 import { actorLabel, PROOF_STATUS, timelineLabel } from '../../utils/labels'
 import { DepositInstructions } from './deposit/DepositInstructions'
 import { DepositProofForm } from './deposit/DepositProofForm'
+import { PayWithWallet } from './deposit/PayWithWallet'
+import { PickupCode } from './PickupCode'
 import { custodySteps } from './shared/custody'
 import { payoutLines } from './shared/payout'
 
@@ -60,6 +63,7 @@ export function TransferPage() {
   }
 
   const canCancel = t.availableActions.includes('CANCEL')
+  const walletPay = t.availableActions.includes('WALLET_PAY')
   const refused = t.depositProofs.filter((p) => p.status === 'REFUSED').at(-1)
 
   return (
@@ -105,11 +109,17 @@ export function TransferPage() {
                     </Notice>
                   )}
                   {instructions.data && <DepositInstructions data={instructions.data} />}
+                  <Notice title="Ou en espèces chez un agent IFRIK">
+                    Donnez la référence {t.reference} à un agent de votre pays et réglez-lui le total : votre dépôt est
+                    confirmé sur place, sans justificatif.
+                  </Notice>
                 </FormSection>
+                {walletPay && <PayWithWallet transfer={t} n={2} />}
                 <DepositProofForm
                   key={t.version}
                   transfer={t}
                   points={instructions.data?.deposit.points ?? []}
+                  n={walletPay ? 3 : 2}
                 />
               </FormSheet>
             </Sheet>
@@ -128,6 +138,8 @@ export function TransferPage() {
         </Column>
 
         <Side kind="detail">
+          {t.pickupCode && <PickupCode code={t.pickupCode} />}
+
           <Sheet title="Montants" className="summary">
             <AmountSummary
               amountXaf={t.amountXaf}
