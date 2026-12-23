@@ -8,7 +8,7 @@ export type LocalDate = string
 
 // ---------- Commun
 
-export type Role = 'CLIENT' | 'OPERATOR' | 'ADMIN'
+export type Role = 'CLIENT' | 'OPERATOR' | 'SUPER_PARTNER' | 'AGENT' | 'ADMIN'
 
 export interface PageResponse<T> {
   items: T[]
@@ -26,10 +26,9 @@ export interface FieldIssue {
 
 export type ErrorCode =
   | 'VALIDATION_ERROR'
-  | 'INVALID_CREDENTIALS'
   | 'UNAUTHENTICATED'
-  | 'INVALID_REFRESH_TOKEN'
   | 'ACCESS_DENIED'
+  | 'AGENCY_SUSPENDED'
   | 'KYC_NOT_VALIDATED'
   | 'RESOURCE_NOT_FOUND'
   | 'METHOD_NOT_ALLOWED'
@@ -52,7 +51,17 @@ export type ErrorCode =
   | 'FILE_TOO_LARGE'
   | 'UNSUPPORTED_FILE_TYPE'
   | 'UNSUPPORTED_MEDIA_TYPE'
-  | 'TOO_MANY_ATTEMPTS'
+  | 'INSUFFICIENT_UV'
+  | 'INSUFFICIENT_FUNDS'
+  | 'LIMIT_EXCEEDED'
+  | 'WALLET_NOT_ACTIVATED'
+  | 'WALLET_SUSPENDED'
+  | 'INVALID_PIN'
+  | 'PIN_BLOCKED'
+  | 'PIN_NOT_SET'
+  | 'INVALID_PICKUP_CODE'
+  | 'PICKUP_CODE_LOCKED'
+  | 'IDENTITY_PROVIDER_UNAVAILABLE'
   | 'INTERNAL_ERROR'
 
 /** Erreur au format Problem Details (RFC 9457) avec le code stable de l'API */
@@ -65,7 +74,8 @@ export interface ApiProblem {
   code?: ErrorCode
   errors?: FieldIssue[]
   quote?: Quote
-  retryAfterSeconds?: number
+  /** code PIN incorrect : essais restants avant blocage */
+  attemptsLeft?: number
 }
 
 export interface VersionRequest {
@@ -77,12 +87,7 @@ export interface DecisionRequest {
   reason?: string
 }
 
-// ---------- Identité
-
-export interface LoginRequest {
-  login: string
-  password: string
-}
+// ---------- Identité (connexion par Keycloak)
 
 export interface RegisterRequest {
   firstNames: string
@@ -92,25 +97,18 @@ export interface RegisterRequest {
   password: string
 }
 
-export interface RefreshRequest {
-  refreshToken: string
-}
-
-export interface AuthUser {
+/** compte créé : la connexion se fait ensuite sur Keycloak */
+export interface RegisteredUser {
   id: Uuid
   displayName: string
   role: Role
 }
 
-export interface AuthResponse {
-  accessToken: string
-  tokenType: string
-  /** secondes */
-  expiresIn: number
-  refreshToken: string
-  /** secondes */
-  refreshExpiresIn: number
-  user: AuthUser
+/** profil gardé dans la session */
+export interface AuthUser {
+  id: Uuid
+  displayName: string
+  role: Role
 }
 
 export type KycStatus = 'DRAFT' | 'SUBMITTED' | 'COMPLEMENT_REQUESTED' | 'VALIDATED' | 'REJECTED'
@@ -391,6 +389,9 @@ export type TransferAction =
   | 'MARK_PAID'
   | 'CANCEL'
   | 'REJECT'
+  | 'AGENCY_CASH_IN'
+  | 'AGENCY_CASH_OUT'
+  | 'WALLET_PAY'
 
 export type DepositProofStatus = 'SUBMITTED' | 'ACCEPTED' | 'REFUSED'
 
@@ -435,7 +436,7 @@ export type TimelineType =
   | 'PROOF_REFUSED'
   | 'NOTE'
 
-/** actor : YOU ou IFRIK côté client ; CLIENT, STAFF ou SYSTEM côté back-office */
+/** actor : YOU ou IFRIK côté client ; CLIENT, STAFF, AGENCY ou SYSTEM côté back-office */
 export interface TimelineEntry {
   id: number
   type: TimelineType
@@ -472,6 +473,8 @@ export interface TransferView {
   refundRequired: boolean
   refundNotice: string | null
   beneficiary: Beneficiary
+  /** code de retrait en espèces : montré à l'expéditeur seul, dépôt confirmé et jusqu'au retrait */
+  pickupCode: string | null
   depositProofs: DepositProof[]
   timeline: TimelineEntry[]
   receiptAvailable: boolean
@@ -558,6 +561,18 @@ export type NotificationType =
   | 'TRANSFER_PAID'
   | 'TRANSFER_CANCELLED'
   | 'TRANSFER_REJECTED'
+  | 'UV_REQUEST_APPROVED'
+  | 'UV_REQUEST_REJECTED'
+  | 'UV_RECEIVED'
+  | 'UV_BALANCE_LOW'
+  | 'WALLET_DEPOSIT_RECEIVED'
+  | 'WALLET_MONEY_RECEIVED'
+  | 'WALLET_PAYMENT_RECEIVED'
+  | 'WALLET_WITHDRAWAL_TO_CONFIRM'
+  | 'WALLET_WITHDRAWAL_CONFIRMED'
+  | 'WALLET_WITHDRAWAL_REFUSED'
+  | 'WALLET_PIN_BLOCKED'
+  | 'WALLET_PIN_RESET'
 
 export interface Notification {
   id: Uuid
@@ -614,6 +629,291 @@ export interface DemoResetResult {
   message: string
 }
 
+// ---------- Grand livre (1 UV = 1 XAF) et barème
+
+export type UvOperationType =
+  | 'ISSUE'
+  | 'SUPPLY'
+  | 'RETURN'
+  | 'CASH_IN'
+  | 'CASH_OUT'
+  | 'DEPOSIT'
+  | 'WITHDRAWAL'
+  | 'P2P'
+  | 'MERCHANT_PAYMENT'
+  | 'TRANSFER_PAYMENT'
+  | 'FEE'
+  | 'TAX'
+  | 'COMMISSION'
+  | 'COMMISSION_PAYOUT'
+
+/** ligne de relevé : montant positif = entrée, négatif = sortie */
+export interface UvOperation {
+  id: number
+  operationId: Uuid
+  type: UvOperationType
+  amountXaf: number
+  balanceAfterXaf: number
+  counterparty: string | null
+  reference: string | null
+  createdAt: Instant
+}
+
+/** taux en points de base (150 = 1,5 %) */
+export interface Tariff {
+  id: Uuid
+  country: string
+  type: UvOperationType
+  minAmountXaf: number
+  maxAmountXaf: number
+  feeRateBp: number
+  feeMinXaf: number
+  feeMaxXaf: number
+  taxRateBp: number
+  taxFlatXaf: number
+  agentCommissionBp: number
+  superPartnerCommissionBp: number
+  version: number
+}
+
+export type TariffUpdate = Omit<Tariff, 'id' | 'country' | 'type'>
+
+// ---------- Réseau : super partenaires et agents
+
+export type AgencyType = 'SUPER_PARTNER' | 'AGENT'
+export type AgencyStatus = 'ACTIVE' | 'SUSPENDED'
+export type UvRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
+
+export interface Agency {
+  id: Uuid
+  code: string
+  name: string
+  type: AgencyType
+  superPartnerId: Uuid | null
+  managerUserId: Uuid
+  managerName: string
+  country: string
+  city: string
+  address: string | null
+  status: AgencyStatus
+  uvBalanceXaf: number
+  commissionBalanceXaf: number
+  /** 0 : pas d'alerte */
+  lowBalanceThresholdXaf: number
+  createdAt: Instant
+  version: number
+}
+
+export interface NewManager {
+  email: string
+  phone: string
+  displayName: string
+  password: string
+}
+
+export interface NewAgency {
+  name: string
+  city: string
+  address?: string
+  manager: NewManager
+}
+
+export interface NewSuperPartner {
+  country: string
+  agency: NewAgency
+}
+
+export interface UvRequest {
+  id: Uuid
+  agencyId: Uuid
+  agencyCode: string
+  agencyName: string
+  amountXaf: number
+  paymentReference: string | null
+  status: UvRequestStatus
+  reason: string | null
+  decidedAt: Instant | null
+  createdAt: Instant
+  version: number
+}
+
+export interface UvPosition {
+  inCirculationXaf: number
+  agenciesXaf: number
+  commissionsXaf: number
+  walletsXaf: number
+  ifrikFeesXaf: number
+  taxesXaf: number
+}
+
+export interface UvRequestBody {
+  amountXaf: number
+  paymentReference?: string
+}
+
+export interface AmountBody {
+  amountXaf: number
+}
+
+export interface AgencySettings {
+  lowBalanceThresholdXaf: number
+  version: number
+}
+
+export interface AgencyStatusBody {
+  status: AgencyStatus
+  version: number
+}
+
+export interface UvSupply {
+  agentId: Uuid
+  amountXaf: number
+  paymentReference?: string
+}
+
+export interface UvIssue {
+  amountXaf: number
+  paymentReference: string
+}
+
+/** transfert vu au guichet : CASH_IN = encaisser cashXaf (frais compris), CASH_OUT = remettre cashXaf */
+export interface AgencyTransfer {
+  id: Uuid
+  reference: string
+  status: TransferStatus
+  operation: 'CASH_IN' | 'CASH_OUT' | null
+  cashXaf: number
+  /** retrait seulement, pour contrôler la pièce d'identité */
+  beneficiaryFullName: string | null
+  version: number
+}
+
+export interface CashOutBody {
+  version: number
+  pickupCode: string
+}
+
+// ---------- Portefeuille
+
+export type WalletStatus = 'ACTIVE' | 'SUSPENDED'
+export type PinStatus = 'SET' | 'BLOCKED' | 'TO_CHOOSE'
+export type WithdrawalStatus = 'PENDING' | 'CONFIRMED' | 'REFUSED' | 'EXPIRED'
+
+export interface Wallet {
+  userId: Uuid
+  holderName: string
+  phone: string
+  country: string
+  status: WalletStatus
+  pinStatus: PinStatus
+  balanceXaf: number
+  createdAt: Instant
+  version: number
+}
+
+export interface Withdrawal {
+  id: Uuid
+  clientName: string
+  clientPhone: string
+  agentCode: string
+  agentName: string
+  amountXaf: number
+  feeXaf: number
+  taxXaf: number
+  totalXaf: number
+  status: WithdrawalStatus
+  expiresAt: Instant
+  decidedAt: Instant | null
+  createdAt: Instant
+  version: number
+}
+
+/** devis d'un envoi ou d'un paiement : nom du destinataire avant de confirmer */
+export interface PaymentQuote {
+  recipientName: string
+  amountXaf: number
+  feeXaf: number
+  taxXaf: number
+  totalXaf: number
+}
+
+export interface Merchant {
+  id: Uuid
+  code: string
+  name: string
+  country: string
+  ownerUserId: Uuid
+  active: boolean
+  version: number
+}
+
+export interface PinBody {
+  pin: string
+}
+
+export interface ChangePinBody {
+  /** vide quand le code a été réinitialisé par IFRIK */
+  currentPin?: string
+  newPin: string
+}
+
+export interface WalletTransferQuote {
+  phone: string
+  amountXaf: number
+}
+
+export interface WalletTransferBody extends WalletTransferQuote {
+  pin: string
+}
+
+export interface MerchantPaymentQuote {
+  merchantCode: string
+  amountXaf: number
+}
+
+export interface MerchantPaymentBody extends MerchantPaymentQuote {
+  reference?: string
+  pin: string
+}
+
+export interface PinConfirmBody {
+  version: number
+  pin: string
+}
+
+export interface PhoneBody {
+  phone: string
+}
+
+export interface CashBody {
+  phone: string
+  amountXaf: number
+}
+
+export interface HolderView {
+  holderName: string
+}
+
+export interface DepositReceipt {
+  holderName: string
+  amountXaf: number
+}
+
+export interface WalletStatusBody {
+  status: WalletStatus
+  version: number
+}
+
+export interface NewMerchant {
+  name: string
+  ownerPhone: string
+}
+
+export interface MerchantActiveBody {
+  active: boolean
+  version: number
+}
+
 // ---------- Paramètres de liste
 
 export interface PageQuery {
@@ -641,6 +941,17 @@ export interface KycListQuery extends PageQuery {
 
 export interface SearchQuery extends PageQuery {
   q?: string
+}
+
+export interface AgencyListQuery extends PageQuery {
+  type?: AgencyType
+  status?: AgencyStatus
+  superPartnerId?: Uuid
+  country?: string
+}
+
+export interface UvRequestListQuery extends PageQuery {
+  status?: UvRequestStatus
 }
 
 export interface UserListQuery extends PageQuery {

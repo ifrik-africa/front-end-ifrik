@@ -1,4 +1,4 @@
-// Client sans jeton : connexion, inscription, renouvellement
+// Client sans jeton : inscription (la connexion passe par Keycloak)
 import createClient from 'openapi-fetch'
 import type { paths } from './schema'
 

@@ -1,10 +1,12 @@
 // Clés du cache de requêtes, une famille par module de l'API
 import type {
+  AgencyListQuery,
   KycListQuery,
   NotificationListQuery,
   SearchQuery,
   TransferListQuery,
   UserListQuery,
+  UvRequestListQuery,
 } from './types'
 
 export const keys = {
@@ -28,6 +30,26 @@ export const keys = {
 
   file: (id: string) => ['file', id] as const,
 
+  wallet: ['wallet'] as const,
+  walletOperations: (page: number) => ['wallet', 'operations', page] as const,
+  myWithdrawals: ['wallet', 'withdrawals'] as const,
+
+  agency: ['agency'] as const,
+  myAgency: ['agency', 'me'] as const,
+  myUvOperations: (page: number) => ['agency', 'operations', page] as const,
+  myUvRequests: (page: number) => ['agency', 'requests', page] as const,
+  myCommissions: (page: number) => ['agency', 'commissions', page] as const,
+
+  partner: ['partner'] as const,
+  agents: ['partner', 'agents'] as const,
+  agent: (id: string) => ['partner', 'agents', id] as const,
+  agentOperations: (id: string, page: number) => ['partner', 'agents', id, 'operations', page] as const,
+  agentRequests: (q: UvRequestListQuery) => ['partner', 'requests', q] as const,
+
+  desk: ['desk'] as const,
+  deskTransfer: (reference: string) => ['desk', 'transfer', reference] as const,
+  deskWithdrawals: (page: number) => ['desk', 'withdrawals', page] as const,
+
   dashboard: ['bo', 'dashboard'] as const,
   boTransfers: ['bo', 'transfers'] as const,
   boTransferList: (q: TransferListQuery) => ['bo', 'transfers', 'list', q] as const,
@@ -36,6 +58,17 @@ export const keys = {
   boKycList: (q: KycListQuery) => ['bo', 'kyc', 'list', q] as const,
   boKycFile: (id: string) => ['bo', 'kyc', id] as const,
   clients: (q: SearchQuery) => ['bo', 'clients', q] as const,
+  network: ['bo', 'network'] as const,
+  agencies: (q: AgencyListQuery) => ['bo', 'network', 'agencies', q] as const,
+  boAgency: (id: string) => ['bo', 'network', 'agency', id] as const,
+  boAgencyOperations: (id: string, page: number) => ['bo', 'network', 'agency', id, 'operations', page] as const,
+  uvPosition: ['bo', 'network', 'position'] as const,
+  uvRequests: (q: UvRequestListQuery) => ['bo', 'network', 'requests', q] as const,
+  boWallet: (userId: string) => ['bo', 'wallets', userId] as const,
+  boWalletOperations: (userId: string, page: number) => ['bo', 'wallets', userId, 'operations', page] as const,
+  merchants: ['bo', 'merchants'] as const,
+  merchantList: (page: number) => ['bo', 'merchants', page] as const,
+  tariffs: ['bo', 'tariffs'] as const,
 
   users: ['admin', 'users'] as const,
   userList: (q: UserListQuery) => ['admin', 'users', q] as const,

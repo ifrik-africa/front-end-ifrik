@@ -21,7 +21,8 @@ export function useBoTransfer(id: string) {
   })
 }
 
-export type StaffTransferAction = Exclude<TransferAction, 'SUBMIT_PROOF'>
+/** actions de l'opérateur (celles du client et du guichet sont exclues) */
+export type StaffTransferAction = Exclude<TransferAction, 'SUBMIT_PROOF' | 'WALLET_PAY' | 'AGENCY_CASH_IN' | 'AGENCY_CASH_OUT'>
 
 export interface DecisionInput {
   action: StaffTransferAction
