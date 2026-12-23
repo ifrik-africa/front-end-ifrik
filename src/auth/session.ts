@@ -1,12 +1,8 @@
-// Session de l'utilisateur : jetons et profil court, gardés dans le navigateur
-import type { AuthResponse, AuthUser } from '../api/types'
+// Session de l'utilisateur : profil court (nom, rôle) lu sur /me ; les jetons restent dans oidc.ts
+import type { AuthUser } from '../api/types'
+import { hasStoredTokens } from './oidc'
 
 export interface Session {
-  accessToken: string
-  /** horodatage ms */
-  accessExpiresAt: number
-  refreshToken: string
-  refreshExpiresAt: number
   user: AuthUser
 }
 
@@ -21,9 +17,9 @@ let endReason: EndReason | null = null
 function read(): Session | null {
   try {
     const raw = localStorage.getItem(KEY)
-    if (!raw) return null
+    if (!raw || !hasStoredTokens()) return null
     const s = JSON.parse(raw) as Session
-    return s.refreshExpiresAt > Date.now() ? s : null
+    return s.user?.id && s.user.role ? s : null
   } catch {
     return null
   }
@@ -43,15 +39,8 @@ export const sessionStore = {
     return () => listeners.delete(listener)
   },
 
-  start(res: AuthResponse) {
-    const now = Date.now()
-    current = {
-      accessToken: res.accessToken,
-      accessExpiresAt: now + res.expiresIn * 1000,
-      refreshToken: res.refreshToken,
-      refreshExpiresAt: now + res.refreshExpiresIn * 1000,
-      user: res.user,
-    }
+  start(user: AuthUser) {
+    current = { user }
     endReason = null
     localStorage.setItem(KEY, JSON.stringify(current))
     emit()
