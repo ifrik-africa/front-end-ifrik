@@ -1,5 +1,5 @@
 // Fiche d'une agence vue par IFRIK : soldes, relevé UV, agents d'un super partenaire,
-// vente d'UV contre versement, suspension d'un super partenaire (admin)
+// vente d'UV contre versement, habilitation et suspension (admin)
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { ApiError, errorMessage } from '../../../api/errors'
@@ -23,6 +23,7 @@ import { AGENCY_TYPE, countryLabel } from '../../../utils/labels'
 import { AgencyCounters } from '../../agency/AgencyCounters'
 import { AgencyTable } from '../../agency/AgencyTable'
 import { AmountDialog } from '../../agency/AmountDialog'
+import { AgencyPermissions } from './AgencyPermissions'
 
 export function AgencyPage() {
   const { id = '' } = useParams()
@@ -115,6 +116,7 @@ export function AgencyPage() {
           </Sheet>
         </Column>
         <Side kind="detail">
+          <AgencyPermissions agency={agency} />
           <Sheet title="Fiche de l'agence">
             <KeyValues
               items={[

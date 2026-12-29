@@ -41,7 +41,7 @@ export function NetworkPage() {
     <Page>
       <PageHead
         title="Agences et UV"
-        meta="1 UV = 1 XAF. IFRIK vend les UV aux super partenaires, qui les donnent à leurs agents."
+        meta="1 UV = 1 FCFA. IFRIK vend les UV aux super partenaires, qui les donnent à leurs agents."
         actions={
           admin && (
             <Button variant="gold" icon="plus" onClick={() => setCreating(true)}>
@@ -62,10 +62,10 @@ export function NetworkPage() {
           counters={[
             { label: 'UV en circulation', value: formatAmount(p.inCirculationXaf), unit: 'UV', note: 'Dus par IFRIK' },
             { label: 'Chez les agences', value: formatAmount(p.agenciesXaf), unit: 'UV' },
-            { label: 'Portefeuilles clients', value: formatAmount(p.walletsXaf), unit: 'XAF' },
-            { label: 'Commissions dues', value: formatAmount(p.commissionsXaf), unit: 'XAF' },
-            { label: 'Frais IFRIK', value: formatAmount(p.ifrikFeesXaf), unit: 'XAF' },
-            { label: 'Taxes à reverser', value: formatAmount(p.taxesXaf), unit: 'XAF' },
+            { label: 'Portefeuilles clients', value: formatAmount(p.walletsXaf), unit: 'FCFA' },
+            { label: 'Commissions dues', value: formatAmount(p.commissionsXaf), unit: 'FCFA' },
+            { label: 'Frais IFRIK', value: formatAmount(p.ifrikFeesXaf), unit: 'FCFA' },
+            { label: 'Taxes à reverser', value: formatAmount(p.taxesXaf), unit: 'FCFA' },
           ]}
         />
       )}

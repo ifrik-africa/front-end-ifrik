@@ -49,7 +49,7 @@ export function TariffDialog({ tariff, onClose }: { tariff: Tariff; onClose: () 
   const api = fieldErrors(mutation.error)
   const local: Partial<Record<Amounts | Rates, string>> = {}
   if (touched) {
-    if (!a('minAmountXaf')) local.minAmountXaf = 'Au moins 1 XAF.'
+    if (!a('minAmountXaf')) local.minAmountXaf = 'Au moins 1 FCFA.'
     if ((a('maxAmountXaf') ?? 0) < (a('minAmountXaf') ?? 0)) local.maxAmountXaf = 'Au moins le minimum.'
     if ((a('feeMaxXaf') ?? 0) < (a('feeMinXaf') ?? 0)) local.feeMaxXaf = 'Au moins les frais minimum.'
     for (const k of ['feeRateBp', 'taxRateBp', 'agentCommissionBp', 'superPartnerCommissionBp'] as Rates[]) {
@@ -111,7 +111,7 @@ export function TariffDialog({ tariff, onClose }: { tariff: Tariff; onClose: () 
       {(c) => (
         <SuffixInput
           {...c}
-          suffix="XAF"
+          suffix="FCFA"
           inputMode="numeric"
           autoComplete="off"
           value={amounts[k]}

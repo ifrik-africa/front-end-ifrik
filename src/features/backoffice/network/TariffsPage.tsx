@@ -40,17 +40,26 @@ function TariffTable({ items, onEdit }: { items: Tariff[]; onEdit?: (t: Tariff) 
       {sorted.map((t) => (
         <Row key={t.id}>
           <WhoCell main={UV_OPERATION[t.type]} />
-          <td className="amt">
+          <td className="amt" data-label="Montant">
             {formatAmount(t.minAmountXaf)} – {formatAmount(t.maxAmountXaf)}
           </td>
-          <WhoCell main={formatRate(t.feeRateBp)} sub={`min ${formatXaf(t.feeMinXaf)} · max ${formatXaf(t.feeMaxXaf)}`} />
-          <WhoCell main={formatRate(t.taxRateBp)} sub={t.taxFlatXaf > 0 ? `+ ${formatXaf(t.taxFlatXaf)}` : undefined} />
           <WhoCell
+            label="Frais"
+            main={formatRate(t.feeRateBp)}
+            sub={`min ${formatXaf(t.feeMinXaf)} · max ${formatXaf(t.feeMaxXaf)}`}
+          />
+          <WhoCell
+            label="Taxe"
+            main={formatRate(t.taxRateBp)}
+            sub={t.taxFlatXaf > 0 ? `+ ${formatXaf(t.taxFlatXaf)}` : undefined}
+          />
+          <WhoCell
+            label="Commissions"
             main={`Agent ${formatRate(t.agentCommissionBp)}`}
             sub={`Super partenaire ${formatRate(t.superPartnerCommissionBp)}`}
           />
           {onEdit && (
-            <td>
+            <td className="corner">
               <Button size="sm" variant="ghost" icon="settings" onClick={() => onEdit(t)}>
                 Modifier
               </Button>
