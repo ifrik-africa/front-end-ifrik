@@ -6,6 +6,9 @@ describe('nouveau transfert', () => {
     expect(withPrefix('6 99 00 11 22', '+237')).toBe('+237699001122')
     expect(withPrefix('+23566001122', '+237')).toBe('+23566001122')
     expect(withPrefix('', '+237')).toBe('')
+    expect(withPrefix('00237 699 00 11 22', '+237')).toBe('+237699001122')
+    expect(withPrefix('237699001122', '+237')).toBe('+237699001122')
+    expect(withPrefix('66 00 11 22', '+235')).toBe('+23566001122')
   })
 
   it('contrôle la plage de montant', () => {
@@ -20,6 +23,11 @@ describe('nouveau transfert', () => {
     expect(beneficiaryComplete({ ...base, payoutMethod: 'MOBILE_MONEY', operator: 'MTN' })).toBe(false)
     expect(beneficiaryComplete({ ...base, payoutMethod: 'MOBILE_MONEY', operator: 'MTN', walletPhone: '699' })).toBe(true)
     expect(beneficiaryComplete({ ...base, payoutMethod: 'CASH_PICKUP', payoutPointId: 'p1' })).toBe(true)
+  })
+
+  it('envoie le motif seulement s’il est rempli', () => {
+    expect(toRequest(EMPTY_FORM, 0, '+237').purpose).toBeUndefined()
+    expect(toRequest({ ...EMPTY_FORM, purpose: ' Frais de scolarité ' }, 0, '+237').purpose).toBe('Frais de scolarité')
   })
 
   it('construit la requête attendue par l’API', () => {

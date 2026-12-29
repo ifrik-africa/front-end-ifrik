@@ -7,7 +7,6 @@ import { Sheet } from '../../../components/overlays/Sheet'
 import { SkeletonBlock } from '../../../components/feedback/Skeleton'
 import { Stamp } from '../../../components/status/Stamp'
 import { formatStamp } from '../../../utils/format'
-import './QuoteSummary.css'
 
 interface QuoteSummaryProps {
   quote: Quote | undefined

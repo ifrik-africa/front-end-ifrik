@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { ApiError, errorCode, errorMessage, fieldErrors } from '../../../api/errors'
 import { keys } from '../../../api/keys'
-import { useMe } from '../../../api/me'
+import { useIdentityState } from '../../../api/kyc'
 import { useCorridors, useCountries, useCountryName, usePayoutMethods } from '../../../api/referentials'
 import { useCreateTransfer, useQuote } from '../../../api/transfers'
 import type { TransferView } from '../../../api/types'
@@ -20,6 +20,7 @@ import { Grid, Page } from '../../../layout/Page'
 import { formatAmount } from '../../../utils/format'
 import { newIdempotencyKey } from '../../../utils/idempotency'
 import { useDebounced } from '../../../utils/useDebounced'
+import { KycBanner } from '../../home/KycBanner'
 import { BeneficiaryForm } from './BeneficiaryForm'
 import { DirectionPicker } from './DirectionPicker'
 import {
@@ -28,7 +29,9 @@ import {
   beneficiaryComplete,
   EMPTY_FORM,
   MAX_AMOUNT,
+  MAX_PURPOSE,
   MIN_AMOUNT,
+  MIN_PURPOSE,
   toRequest,
   type TransferForm,
 } from './newTransfer'
@@ -40,7 +43,7 @@ export function NewTransferPage() {
   const [form, setForm] = useState<TransferForm>(EMPTY_FORM)
   const [created, setCreated] = useState<TransferView | null>(null)
   const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey)
-  const { data: me } = useMe()
+  const identity = useIdentityState()
   const { data: corridors = [] } = useCorridors()
   const { data: countries = [] } = useCountries()
   const countryName = useCountryName()
@@ -63,7 +66,9 @@ export function NewTransferPage() {
   const quote = useQuote(quoteReq)
   const freshQuote = quote.data && quote.data.amountXaf === amount ? quote.data : undefined
 
-  const kycOk = me?.kycStatus === 'VALIDATED'
+  const kycOk = identity === 'VALIDATED'
+  const purpose = form.purpose.trim()
+  const purposeOk = purpose === '' || purpose.length >= MIN_PURPOSE
   const option = methods.find((m) => m.method === form.payoutMethod)
   const errors = fieldErrors(create.error)
   const locked = Boolean(created) || !kycOk
@@ -77,6 +82,7 @@ export function NewTransferPage() {
     setForm((f) => ({
       ...EMPTY_FORM,
       amount: f.amount,
+      purpose: f.purpose,
       fullName: f.fullName,
       phone: f.phone,
       originCountry: origin,
@@ -103,7 +109,7 @@ export function NewTransferPage() {
           ? 'Montant à saisir'
           : amountInRange(amount)
             ? 'Montant dans les limites'
-            : `Montant entre ${formatAmount(MIN_AMOUNT)} et ${formatAmount(MAX_AMOUNT)} XAF`,
+            : `Montant entre ${formatAmount(MIN_AMOUNT)} et ${formatAmount(MAX_AMOUNT)} FCFA`,
       state: amount === null ? 'pending' : amountInRange(amount) ? 'ok' : 'bad',
     },
     {
@@ -116,7 +122,7 @@ export function NewTransferPage() {
     controls.push({ key: 'payout', label: 'Ce mode de réception arrive bientôt', state: 'bad' })
   }
 
-  const canCreate = !created && controls.every((c) => c.state === 'ok') && Boolean(freshQuote)
+  const canCreate = !created && controls.every((c) => c.state === 'ok') && purposeOk && Boolean(freshQuote)
   const step = created ? 3 : !amountInRange(amount) ? 0 : !beneficiaryComplete(form) ? 1 : 2
 
   let createError: string | undefined
@@ -124,6 +130,7 @@ export function NewTransferPage() {
     const code = errorCode(create.error)
     if (code === 'QUOTE_CHANGED') createError = 'Les frais ont changé : vérifiez le nouveau total puis recréez le transfert.'
     else if (code === 'KYC_NOT_VALIDATED') createError = "Votre identité doit être vérifiée avant d'envoyer de l'argent."
+    else if (code === 'KYC_EXPIRED') createError = "Votre pièce d'identité a expiré : mettez votre dossier à jour."
     else if (Object.keys(errors).length > 0) createError = 'Vérifiez les champs signalés.'
     else createError = errorMessage(create.error)
   }
@@ -150,7 +157,8 @@ export function NewTransferPage() {
       <PageHead title="Envoyer de l'argent" meta="Les frais affichés sont indicatifs ; le total est confirmé à la création." />
       <Stepper steps={STEPS} current={step} />
 
-      {me && !kycOk && (
+      {identity === 'EXPIRED' && <KycBanner status={identity} />}
+      {identity && identity !== 'EXPIRED' && !kycOk && (
         <Notice
           tone="gold"
           title="Vérifiez votre identité pour envoyer de l'argent"
@@ -177,7 +185,7 @@ export function NewTransferPage() {
               />
               <Field
                 label="Montant envoyé"
-                help={`Entre ${formatAmount(MIN_AMOUNT)} et ${formatAmount(MAX_AMOUNT)} XAF, hors frais.`}
+                help={`Entre ${formatAmount(MIN_AMOUNT)} et ${formatAmount(MAX_AMOUNT)} FCFA, hors frais.`}
                 error={
                   errors.amountXaf ??
                   (amount !== null && !amountInRange(amount) ? 'Montant hors limites.' : undefined) ??
@@ -194,6 +202,23 @@ export function NewTransferPage() {
                       const digits = e.target.value.replace(/\D/g, '').slice(0, 9)
                       set('amount', digits ? formatAmount(Number(digits)) : '')
                     }}
+                  />
+                )}
+              </Field>
+              <Field
+                label="Motif du transfert"
+                optional
+                help="Par exemple : aide familiale, scolarité, soins."
+                error={errors.purpose ?? (purposeOk ? undefined : `Au moins ${MIN_PURPOSE} caractères.`)}
+              >
+                {(c) => (
+                  <input
+                    {...c}
+                    autoComplete="off"
+                    maxLength={MAX_PURPOSE}
+                    value={form.purpose}
+                    disabled={Boolean(created)}
+                    onChange={(e) => set('purpose', e.target.value)}
                   />
                 )}
               </Field>

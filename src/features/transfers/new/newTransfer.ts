@@ -3,6 +3,8 @@ import type { NewTransfer, PayoutMethod } from '../../../api/types'
 
 export const MIN_AMOUNT = 1
 export const MAX_AMOUNT = 50_000_000
+export const MIN_PURPOSE = 3
+export const MAX_PURPOSE = 200
 
 export interface TransferForm {
   originCountry: string
@@ -16,6 +18,7 @@ export interface TransferForm {
   payoutPointId: string
   operator: string
   walletPhone: string
+  purpose: string
 }
 
 export const EMPTY_FORM: TransferForm = {
@@ -30,13 +33,17 @@ export const EMPTY_FORM: TransferForm = {
   payoutPointId: '',
   operator: '',
   walletPhone: '',
+  purpose: '',
 }
 
 /** numéro saisi sans indicatif → numéro complet attendu par l'API */
 export function withPrefix(raw: string, prefix: string): string {
   const compact = raw.replace(/[\s.-]/g, '')
-  if (!compact) return ''
-  return compact.startsWith('+') ? compact : `${prefix}${compact}`
+  if (!compact || compact.startsWith('+')) return compact
+  if (compact.startsWith('00')) return `+${compact.slice(2)}`
+  // indicatif déjà saisi sans le « + » : un numéro local ne dépasse pas 9 chiffres
+  if (compact.length > 9 && compact.startsWith(prefix.slice(1))) return `+${compact}`
+  return `${prefix}${compact}`
 }
 
 export function amountOf(form: TransferForm): number | null {
@@ -84,6 +91,7 @@ export function toRequest(form: TransferForm, expectedTotalXaf: number, prefix: 
     destinationCountry: form.destinationCountry,
     amountXaf: amountOf(form) ?? 0,
     expectedTotalXaf,
+    purpose: form.purpose.trim() || undefined,
     beneficiary: {
       fullName: form.fullName.trim(),
       phone: withPrefix(form.phone, prefix),
