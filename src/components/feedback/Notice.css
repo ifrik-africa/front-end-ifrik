@@ -4,6 +4,13 @@
 .notice strong { display: block; font-size: 14.5px; }
 .notice p { margin-top: 2px; color: var(--ifk-ink-2); }
 .notice__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; align-self: center; }
+
+/* téléphone : le texte garde toute la largeur, le bouton passe dessous */
+@media (max-width: 760px) {
+  .notice { flex-wrap: wrap; }
+  .notice > div:not(.notice__actions) { flex: 1 1 calc(100% - 40px); min-width: 0; }
+  .notice__actions { margin: 2px 0 0 28px; }
+}
 .draft-state { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--ifk-green); }
 
 /* mention obligatoire sur les coordonnées de dépôt */
