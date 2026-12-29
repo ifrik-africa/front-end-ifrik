@@ -50,19 +50,28 @@ export function useFileUrl(fileId: string | null | undefined) {
   return { url, type: blob?.type ?? null, isLoading: query.isLoading, error: query.error }
 }
 
-export async function downloadFile(id: string, name: string): Promise<void> {
-  const blob = await fetchFile(id)
+/** enregistre un fichier déjà reçu */
+export function saveBlob(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
   a.download = name
   a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  // libération différée : un téléphone met plus de temps à prendre le fichier
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
-export async function openFile(id: string): Promise<void> {
-  const blob = await fetchFile(id)
+export async function downloadFile(id: string, name: string): Promise<void> {
+  saveBlob(await fetchFile(id), name)
+}
+
+/** ouvre un fichier déjà reçu dans un nouvel onglet */
+export function openBlob(blob: Blob): void {
   const url = URL.createObjectURL(blob)
   window.open(url, '_blank', 'noopener')
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
+export async function openFile(id: string): Promise<void> {
+  openBlob(await fetchFile(id))
 }

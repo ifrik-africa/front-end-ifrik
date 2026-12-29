@@ -1,22 +1,32 @@
-// Dossiers KYC côté back-office : liste, détail, décisions
+// Dossiers KYC à décider : liste, détail, décisions, pour le back-office ou un super partenaire habilité
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
 import { unwrap } from './errors'
-import { keys } from './keys'
-import type { KycFile, KycListQuery } from './types'
+import { keys, type KycScope } from './keys'
+import type { KycListQuery } from './types'
 
-export function useBoKycList(query: KycListQuery) {
+/** le super partenaire ne voit que les dossiers contrôlés par ses agents, sans recherche ni dates */
+export function useKycList(scope: KycScope, query: KycListQuery, enabled = true) {
+  const { status, page, size, sort } = query
   return useQuery({
-    queryKey: keys.boKycList(query),
-    queryFn: async () => unwrap(await api.GET('/api/v1/backoffice/kyc-files', { params: { query } })),
+    queryKey: keys.kycList(scope, query),
+    enabled,
+    queryFn: async () =>
+      scope === 'staff'
+        ? unwrap(await api.GET('/api/v1/backoffice/kyc-files', { params: { query } }))
+        : unwrap(await api.GET('/api/v1/agency/kyc-files', { params: { query: { status, page, size, sort } } })),
     placeholderData: keepPreviousData,
   })
 }
 
-export function useBoKycFile(id: string) {
+export function useKycFile(scope: KycScope, id: string) {
+  const params = { path: { id } }
   return useQuery({
-    queryKey: keys.boKycFile(id),
-    queryFn: async () => unwrap(await api.GET('/api/v1/backoffice/kyc-files/{id}', { params: { path: { id } } })),
+    queryKey: keys.kycFile(scope, id),
+    queryFn: async () =>
+      scope === 'staff'
+        ? unwrap(await api.GET('/api/v1/backoffice/kyc-files/{id}', { params }))
+        : unwrap(await api.GET('/api/v1/agency/kyc-files/{id}', { params })),
   })
 }
 
@@ -28,26 +38,27 @@ export interface KycDecisionInput {
   reason?: string
 }
 
-async function decide(id: string, { action, version, reason }: KycDecisionInput): Promise<KycFile> {
-  const params = { path: { id } }
-  const body = { version, reason }
-  switch (action) {
-    case 'VALIDATE':
-      return unwrap(await api.POST('/api/v1/backoffice/kyc-files/{id}/validate', { params, body }))
-    case 'REQUEST_COMPLEMENT':
-      return unwrap(await api.POST('/api/v1/backoffice/kyc-files/{id}/request-complement', { params, body }))
-    case 'REJECT':
-      return unwrap(await api.POST('/api/v1/backoffice/kyc-files/{id}/reject', { params, body }))
-  }
-}
+const DECISION = {
+  staff: {
+    VALIDATE: '/api/v1/backoffice/kyc-files/{id}/validate',
+    REQUEST_COMPLEMENT: '/api/v1/backoffice/kyc-files/{id}/request-complement',
+    REJECT: '/api/v1/backoffice/kyc-files/{id}/reject',
+  },
+  partner: {
+    VALIDATE: '/api/v1/agency/kyc-files/{id}/validate',
+    REQUEST_COMPLEMENT: '/api/v1/agency/kyc-files/{id}/request-complement',
+    REJECT: '/api/v1/agency/kyc-files/{id}/reject',
+  },
+} as const
 
-export function useKycDecision(id: string) {
+export function useKycDecision(scope: KycScope, id: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (input: KycDecisionInput) => decide(id, input),
+    mutationFn: async ({ action, version, reason }: KycDecisionInput) =>
+      unwrap(await api.POST(DECISION[scope][action], { params: { path: { id } }, body: { version, reason } })),
     onSuccess: (file) => {
-      qc.setQueryData(keys.boKycFile(id), file)
-      qc.invalidateQueries({ queryKey: keys.boKyc })
+      qc.setQueryData(keys.kycFile(scope, id), file)
+      qc.invalidateQueries({ queryKey: keys.kycFiles(scope) })
       qc.invalidateQueries({ queryKey: keys.dashboard })
     },
   })

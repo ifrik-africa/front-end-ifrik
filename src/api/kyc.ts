@@ -3,13 +3,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
 import { unwrap } from './errors'
 import { keys } from './keys'
-import type { KycDraftRequest, KycFile, KycSide } from './types'
+import type { KycDraftRequest, KycFile, KycSide, KycState } from './types'
 
 export function useMyKyc() {
   return useQuery({
     queryKey: keys.myKyc,
     queryFn: async () => unwrap(await api.GET('/api/v1/kyc/me')),
   })
+}
+
+/** état de l'identité pour les écrans d'envoi : une pièce expirée bloque même si le dossier reste validé */
+export function useIdentityState(): KycState | 'EXPIRED' | undefined {
+  const { data } = useMyKyc()
+  return data && (data.expired ? 'EXPIRED' : data.status)
 }
 
 function useKycUpdate() {

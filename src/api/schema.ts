@@ -31,6 +31,12 @@ type FileGet = {
   requestBody?: never
   responses: { 200: { headers: Headers; content: { 'application/octet-stream': Blob } } } & Errors
 }
+/** document créé à la demande par le backend */
+type PdfAction<P> = {
+  parameters: P
+  requestBody?: never
+  responses: { 200: { headers: Headers; content: { 'application/pdf': Blob } } } & Errors
+}
 
 export interface paths {
   // Inscription (connexion, renouvellement et déconnexion : Keycloak)
@@ -86,6 +92,29 @@ export interface paths {
   '/api/v1/wallet/withdrawals/{id}/confirm': { post: Post<Id, Json<T.PinConfirmBody>, T.Withdrawal> }
   '/api/v1/wallet/withdrawals/{id}/refuse': { post: Post<Id, Json<T.VersionRequest>, T.Withdrawal> }
 
+  // Guichet de l'agent : fiche client et contrôle d'identité
+  '/api/v1/agent/clients': {
+    get: Get<{ query: { q: string }; header?: never; path?: never; cookie?: never }, T.ClientMatch[]>
+    post: Create<NoParams, Json<T.NewClientBody>, T.ClientCard>
+  }
+  '/api/v1/agent/clients/{id}': {
+    get: Get<Id, T.ClientCard>
+    put: Put<Id, Json<T.ClientIdentityBody>, T.ClientCard>
+  }
+  '/api/v1/agent/clients/{id}/documents': {
+    post: Create<{ query: { side: T.KycSide }; header?: never; path: { id: string }; cookie?: never }, Multipart, T.ClientCard>
+  }
+  '/api/v1/agent/clients/{id}/kyc-check': { post: Post<Id, Json<T.KycCheckBody>, T.ClientCard> }
+
+  // Guichet de l'agent : demandes de transfert
+  '/api/v1/agent/transfer-requests/quote': { post: Post<NoParams, Json<T.CounterQuoteRequest>, T.Quote> }
+  '/api/v1/agent/transfer-requests': {
+    get: Get<Query<T.CounterRequestQuery>, T.PageResponse<T.CounterRequest>>
+    post: Create<Idempotent, Json<T.NewCounterRequest>, T.CounterRequest>
+  }
+  '/api/v1/agent/transfer-requests/{reference}': { get: Get<Ref, T.CounterRequest> }
+  '/api/v1/agent/transfer-requests/{reference}/form': { post: PdfAction<Ref> }
+
   // Guichet de l'agent : portefeuilles des clients, transferts en espèces
   '/api/v1/agent/wallets/lookup': { post: Post<NoParams, Json<T.PhoneBody>, T.HolderView> }
   '/api/v1/agent/wallets/deposits': { post: Post<Idempotent, Json<T.CashBody>, T.DepositReceipt> }
@@ -94,7 +123,7 @@ export interface paths {
     post: Create<NoParams, Json<T.CashBody>, T.Withdrawal>
   }
   '/api/v1/agent/transfers/{reference}': { get: Get<Ref, T.AgencyTransfer> }
-  '/api/v1/agent/transfers/{reference}/cash-in': { post: Post<Ref, Json<T.VersionRequest>, T.AgencyTransfer> }
+  '/api/v1/agent/transfers/{reference}/cash-in': { post: Post<Ref, Json<T.CashInBody>, T.AgencyTransfer> }
   '/api/v1/agent/transfers/{reference}/cash-out': { post: Post<Ref, Json<T.CashOutBody>, T.AgencyTransfer> }
 
   // Mon agence (super partenaire, agent) : UV, demandes, commissions
@@ -110,6 +139,13 @@ export interface paths {
   '/api/v1/agency/uv-returns': { post: Post<Idempotent, Json<T.AmountBody>, T.Agency> }
   '/api/v1/agency/commissions': { get: Get<Query<T.PageQuery>, T.PageResponse<T.UvOperation>> }
   '/api/v1/agency/commission-payouts': { post: Post<Idempotent, Json<T.AmountBody>, T.Agency> }
+
+  // Super partenaire habilité : dossiers KYC contrôlés par ses agents
+  '/api/v1/agency/kyc-files': { get: Get<Query<T.AgencyKycQuery>, T.PageResponse<T.KycSummary>> }
+  '/api/v1/agency/kyc-files/{id}': { get: Get<Id, T.KycFile> }
+  '/api/v1/agency/kyc-files/{id}/validate': { post: Post<Id, Json<T.DecisionRequest>, T.KycFile> }
+  '/api/v1/agency/kyc-files/{id}/request-complement': { post: Post<Id, Json<T.DecisionRequest>, T.KycFile> }
+  '/api/v1/agency/kyc-files/{id}/reject': { post: Post<Id, Json<T.DecisionRequest>, T.KycFile> }
 
   // Super partenaire : ses agents et leurs demandes d'UV
   '/api/v1/super-partner/agents': {
@@ -202,6 +238,7 @@ export interface paths {
   '/api/v1/admin/payout-options/{id}': { put: Put<Id, Json<T.PayoutOptionUpdateRequest>, T.PayoutMethodOption> }
   '/api/v1/admin/super-partners': { post: Create<NoParams, Json<T.NewSuperPartner>, T.Agency> }
   '/api/v1/admin/super-partners/{id}': { patch: Patch<Id, Json<T.AgencyStatusBody>, T.Agency> }
+  '/api/v1/admin/agencies/{id}/permissions': { put: Put<Id, Json<T.AgencyPermissionsBody>, T.Agency> }
   '/api/v1/admin/merchants': { post: Create<NoParams, Json<T.NewMerchant>, T.Merchant> }
   '/api/v1/admin/merchants/{id}': { patch: Patch<Id, Json<T.MerchantActiveBody>, T.Merchant> }
   '/api/v1/admin/uv-tariffs/{id}': { put: Put<Id, Json<T.TariffUpdate>, T.Tariff> }

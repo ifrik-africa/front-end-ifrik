@@ -1,6 +1,7 @@
 // Clés du cache de requêtes, une famille par module de l'API
 import type {
   AgencyListQuery,
+  CounterRequestQuery,
   KycListQuery,
   NotificationListQuery,
   SearchQuery,
@@ -8,6 +9,9 @@ import type {
   UserListQuery,
   UvRequestListQuery,
 } from './types'
+
+/** qui décide des dossiers KYC : le back-office IFRIK, ou un super partenaire habilité */
+export type KycScope = 'staff' | 'partner'
 
 export const keys = {
   me: ['me'] as const,
@@ -36,7 +40,7 @@ export const keys = {
 
   agency: ['agency'] as const,
   myAgency: ['agency', 'me'] as const,
-  myUvOperations: (page: number) => ['agency', 'operations', page] as const,
+  myUvOperations: (page: number, size: number) => ['agency', 'operations', page, size] as const,
   myUvRequests: (page: number) => ['agency', 'requests', page] as const,
   myCommissions: (page: number) => ['agency', 'commissions', page] as const,
 
@@ -47,6 +51,13 @@ export const keys = {
   agentRequests: (q: UvRequestListQuery) => ['partner', 'requests', q] as const,
 
   desk: ['desk'] as const,
+  deskClientSearch: (q: string) => ['desk', 'client-search', q] as const,
+  deskClient: (id: string) => ['desk', 'client', id] as const,
+  deskQuote: (clientId: string, origin: string, destination: string, amount: number) =>
+    ['desk', 'quote', clientId, origin, destination, amount] as const,
+  deskRequests: ['desk', 'requests'] as const,
+  deskRequestList: (q: CounterRequestQuery) => ['desk', 'requests', 'list', q] as const,
+  deskRequest: (reference: string) => ['desk', 'requests', 'one', reference] as const,
   deskTransfer: (reference: string) => ['desk', 'transfer', reference] as const,
   deskWithdrawals: (page: number) => ['desk', 'withdrawals', page] as const,
 
@@ -54,9 +65,9 @@ export const keys = {
   boTransfers: ['bo', 'transfers'] as const,
   boTransferList: (q: TransferListQuery) => ['bo', 'transfers', 'list', q] as const,
   boTransfer: (id: string) => ['bo', 'transfers', id] as const,
-  boKyc: ['bo', 'kyc'] as const,
-  boKycList: (q: KycListQuery) => ['bo', 'kyc', 'list', q] as const,
-  boKycFile: (id: string) => ['bo', 'kyc', id] as const,
+  kycFiles: (scope: KycScope) => ['kyc-files', scope] as const,
+  kycList: (scope: KycScope, q: KycListQuery) => ['kyc-files', scope, 'list', q] as const,
+  kycFile: (scope: KycScope, id: string) => ['kyc-files', scope, id] as const,
   clients: (q: SearchQuery) => ['bo', 'clients', q] as const,
   network: ['bo', 'network'] as const,
   agencies: (q: AgencyListQuery) => ['bo', 'network', 'agencies', q] as const,

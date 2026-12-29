@@ -29,7 +29,9 @@ export type ErrorCode =
   | 'UNAUTHENTICATED'
   | 'ACCESS_DENIED'
   | 'AGENCY_SUSPENDED'
+  | 'AGENCY_NOT_AUTHORIZED'
   | 'KYC_NOT_VALIDATED'
+  | 'KYC_EXPIRED'
   | 'RESOURCE_NOT_FOUND'
   | 'METHOD_NOT_ALLOWED'
   | 'NOT_ACCEPTABLE'
@@ -61,6 +63,7 @@ export type ErrorCode =
   | 'PIN_NOT_SET'
   | 'INVALID_PICKUP_CODE'
   | 'PICKUP_CODE_LOCKED'
+  | 'RECEIVED_AMOUNT_MISMATCH'
   | 'IDENTITY_PROVIDER_UNAVAILABLE'
   | 'INTERNAL_ERROR'
 
@@ -76,6 +79,8 @@ export interface ApiProblem {
   quote?: Quote
   /** code PIN incorrect : essais restants avant blocage */
   attemptsLeft?: number
+  /** montant reçu refusé : total à encaisser */
+  expectedXaf?: number
 }
 
 export interface VersionRequest {
@@ -127,7 +132,8 @@ export interface Me {
 
 export interface UserSummary {
   id: Uuid
-  email: string
+  /** vide pour un client créé au guichet */
+  email: string | null
   phone: string
   displayName: string
   role: Role
@@ -317,8 +323,19 @@ export interface KycHistoryEntry {
 export interface KycClient {
   userId: Uuid
   displayName: string
-  email: string
+  /** vide pour un client créé au guichet */
+  email: string | null
   phone: string
+}
+
+/** contrôle d'identité consigné par l'agent au guichet */
+export interface CounterCheck {
+  agencyId: Uuid
+  agencyLabel: string
+  checkedByUserId: Uuid
+  checkedByName: string | null
+  checkedAt: Instant
+  note: string | null
 }
 
 export interface KycFile {
@@ -344,8 +361,14 @@ export interface KycFile {
   requiredConsents: ConsentAcceptance[]
   history: KycHistoryEntry[]
   editable: boolean
+  /** validé, mais la pièce a expiré : le dossier redevient modifiable */
+  expired: boolean
   submittedAt: Instant | null
   decidedAt: Instant | null
+  /** back-office seulement */
+  decidedByName: string | null
+  /** vide si le client a fait son dossier en ligne */
+  counterCheck: CounterCheck | null
   createdAt: Instant | null
   updatedAt: Instant | null
   version: number | null
@@ -409,6 +432,8 @@ export interface NewTransfer {
   amountXaf: number
   /** total vu dans le devis ; refusé (QUOTE_CHANGED) s'il ne correspond plus */
   expectedTotalXaf: number
+  /** motif : facultatif en ligne, obligatoire au guichet */
+  purpose?: string
   beneficiary: Beneficiary
 }
 
@@ -435,6 +460,7 @@ export type TimelineType =
   | 'PROOF_ACCEPTED'
   | 'PROOF_REFUSED'
   | 'NOTE'
+  | 'FORM_PRINTED'
 
 /** actor : YOU ou IFRIK côté client ; CLIENT, STAFF, AGENCY ou SYSTEM côté back-office */
 export interface TimelineEntry {
@@ -458,6 +484,9 @@ export interface Sender {
   kycStatus: KycState
 }
 
+/** demande faite en ligne par le client, ou saisie au guichet d'une agence */
+export type TransferChannel = 'ONLINE' | 'COUNTER'
+
 export interface TransferView {
   id: Uuid
   reference: string
@@ -468,6 +497,10 @@ export interface TransferView {
   feeXaf: number
   totalXaf: number
   feesIndicative: boolean
+  purpose: string | null
+  channel: TransferChannel
+  /** espèces comptées par l'agence de collecte */
+  receivedXaf: number | null
   status: TransferStatus
   statusReason: string | null
   refundRequired: boolean
@@ -617,7 +650,8 @@ export interface Dashboard {
 export interface ClientRow {
   id: Uuid
   displayName: string
-  email: string
+  /** vide pour un client créé au guichet */
+  email: string | null
   phone: string
   enabled: boolean
   kycStatus: KycState
@@ -683,6 +717,8 @@ export type TariffUpdate = Omit<Tariff, 'id' | 'country' | 'type'>
 export type AgencyType = 'SUPER_PARTNER' | 'AGENT'
 export type AgencyStatus = 'ACTIVE' | 'SUSPENDED'
 export type UvRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
+/** habilitations données par l'admin : dossiers KYC (super partenaire), encaissement (agent) */
+export type AgencyPermission = 'KYC_APPROVAL' | 'CASH_COLLECTION'
 
 export interface Agency {
   id: Uuid
@@ -696,6 +732,7 @@ export interface Agency {
   city: string
   address: string | null
   status: AgencyStatus
+  permissions: AgencyPermission[]
   uvBalanceXaf: number
   commissionBalanceXaf: number
   /** 0 : pas d'alerte */
@@ -765,6 +802,11 @@ export interface AgencyStatusBody {
   version: number
 }
 
+export interface AgencyPermissionsBody {
+  permissions: AgencyPermission[]
+  version: number
+}
+
 export interface UvSupply {
   agentId: Uuid
   amountXaf: number
@@ -788,9 +830,129 @@ export interface AgencyTransfer {
   version: number
 }
 
+export interface CashInBody {
+  version: number
+  /** montant compté : exactement le total, frais compris */
+  receivedXaf: number
+}
+
 export interface CashOutBody {
   version: number
   pickupCode: string
+}
+
+// ---------- Guichet : fiche client, KYC manuel et demande de transfert
+
+export interface ClientMatch {
+  id: Uuid
+  displayName: string
+  phone: string
+  kycStatus: KycState
+}
+
+/** identité et pièce saisies par l'agent ; version : celle de la fiche lue */
+export interface ClientIdentityBody {
+  lastName: string
+  firstNames: string
+  birthDate: LocalDate
+  nationality: string
+  residenceCountry: string
+  email?: string
+  addressLine?: string
+  city?: string
+  idNumber: string
+  idIssueDate?: LocalDate
+  idExpiryDate: LocalDate
+  acceptedConsents?: ConsentAcceptance[]
+  version?: number
+}
+
+export interface NewClientBody {
+  phone: string
+  identity: ClientIdentityBody
+}
+
+export interface KycCheckBody {
+  version: number
+  identityConfirmed: true
+  note?: string
+}
+
+/** KYC vu du guichet : les pièces sont listées, sans lien vers leur contenu */
+export interface CounterKyc {
+  status: KycState
+  statusReason: string | null
+  expired: boolean
+  editable: boolean
+  /** KYC validé et pièce encore valable */
+  canSendTransfer: boolean
+  documents: { side: KycSide; uploadedAt: Instant }[]
+  consents: KycConsent[]
+  requiredConsents: ConsentAcceptance[]
+  check: CounterCheck | null
+  submittedAt: Instant | null
+  decidedAt: Instant | null
+  decidedBy: string | null
+}
+
+export interface ClientCard {
+  id: Uuid
+  displayName: string
+  phone: string
+  onlineAccount: boolean
+  lastName: string | null
+  firstNames: string | null
+  birthDate: LocalDate | null
+  nationality: string | null
+  residenceCountry: string | null
+  email: string | null
+  addressLine: string | null
+  city: string | null
+  idType: string | null
+  idNumber: string | null
+  idIssueDate: LocalDate | null
+  idExpiryDate: LocalDate | null
+  kyc: CounterKyc
+  /** version du dossier KYC, vide s'il n'existe pas encore */
+  version: number | null
+}
+
+export interface CounterQuoteRequest extends QuoteRequest {
+  clientId: Uuid
+}
+
+export interface NewCounterRequest extends NewTransfer {
+  clientId: Uuid
+  purpose: string
+}
+
+/** demande de transfert vue du guichet */
+export interface CounterRequest {
+  id: Uuid
+  reference: string
+  clientId: Uuid
+  clientName: string
+  clientPhone: string
+  originCountry: string
+  destinationCountry: string
+  amountXaf: number
+  feeXaf: number
+  totalXaf: number
+  feesIndicative: boolean
+  purpose: string | null
+  beneficiary: Beneficiary
+  status: TransferStatus
+  statusLabel: string
+  statusReason: string | null
+  /** vide tant que l'encaissement n'est pas confirmé */
+  receivedXaf: number | null
+  /** remis par l'agence qui a encaissé, à un client sans compte en ligne */
+  pickupCode: string | null
+  /** impressions déjà faites : 0 = la prochaine est l'original */
+  printCount: number
+  createdAt: Instant
+  paidAt: Instant | null
+  version: number
 }
 
 // ---------- Portefeuille
@@ -941,6 +1103,17 @@ export interface KycListQuery extends PageQuery {
 
 export interface SearchQuery extends PageQuery {
   q?: string
+}
+
+/** q : référence, nom ou téléphone du client */
+export interface CounterRequestQuery extends PageQuery {
+  q?: string
+  clientId?: Uuid
+  status?: TransferStatus[]
+}
+
+export interface AgencyKycQuery extends PageQuery {
+  status?: KycStatus[]
 }
 
 export interface AgencyListQuery extends PageQuery {

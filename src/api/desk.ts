@@ -24,17 +24,21 @@ function useDeskUpdate() {
   const qc = useQueryClient()
   return (t: AgencyTransfer) => {
     qc.setQueryData(keys.deskTransfer(t.reference), t)
+    qc.invalidateQueries({ queryKey: keys.deskRequests })
     qc.invalidateQueries({ queryKey: keys.agency })
   }
 }
 
-/** dépôt au guichet : espèces encaissées (frais compris), UV débités, dépôt confirmé */
+/** dépôt au guichet : montant compté égal au total (frais compris), UV débités, dépôt confirmé */
 export function useCashIn() {
   const update = useDeskUpdate()
   return useMutation({
-    mutationFn: async ({ reference, version }: { reference: string; version: number }) =>
+    mutationFn: async ({ reference, version, receivedXaf }: { reference: string; version: number; receivedXaf: number }) =>
       unwrap(
-        await api.POST('/api/v1/agent/transfers/{reference}/cash-in', { params: { path: { reference } }, body: { version } }),
+        await api.POST('/api/v1/agent/transfers/{reference}/cash-in', {
+          params: { path: { reference } },
+          body: { version, receivedXaf },
+        }),
       ),
     onSuccess: update,
   })

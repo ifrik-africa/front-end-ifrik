@@ -33,7 +33,7 @@ export function useSetThreshold() {
 
 export function useMyUvOperations(page: number, size = 20) {
   return useQuery({
-    queryKey: keys.myUvOperations(page),
+    queryKey: keys.myUvOperations(page, size),
     queryFn: async () => unwrap(await api.GET('/api/v1/agency/uv-operations', { params: { query: { page, size } } })),
     placeholderData: keepPreviousData,
   })

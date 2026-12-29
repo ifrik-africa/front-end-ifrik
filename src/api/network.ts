@@ -3,7 +3,14 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { api } from './client'
 import { unwrap } from './errors'
 import { keys } from './keys'
-import type { AgencyListQuery, AgencyStatus, NewSuperPartner, UvIssue, UvRequestListQuery } from './types'
+import type {
+  AgencyListQuery,
+  AgencyPermission,
+  AgencyStatus,
+  NewSuperPartner,
+  UvIssue,
+  UvRequestListQuery,
+} from './types'
 
 export function useAgencies(query: AgencyListQuery, enabled = true) {
   return useQuery({
@@ -93,6 +100,19 @@ export function useSetSuperPartnerStatus(id: string) {
   return useMutation({
     mutationFn: async (body: { status: AgencyStatus; version: number }) =>
       unwrap(await api.PATCH('/api/v1/admin/super-partners/{id}', { params: { path: { id } }, body })),
+    onSuccess: (a) => {
+      qc.setQueryData(keys.boAgency(id), a)
+      qc.invalidateQueries({ queryKey: keys.network })
+    },
+  })
+}
+
+/** habilitations d'une agence : la liste envoyée remplace la précédente */
+export function useSetAgencyPermissions(id: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (body: { permissions: AgencyPermission[]; version: number }) =>
+      unwrap(await api.PUT('/api/v1/admin/agencies/{id}/permissions', { params: { path: { id } }, body })),
     onSuccess: (a) => {
       qc.setQueryData(keys.boAgency(id), a)
       qc.invalidateQueries({ queryKey: keys.network })
