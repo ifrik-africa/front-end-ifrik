@@ -16,14 +16,14 @@ import { StatusChip } from '../../../components/status/Status'
 import { Row, Table, WhoCell } from '../../../components/data/Table'
 import { SortHeader } from '../../../components/data/SortHeader'
 import { Page } from '../../../layout/Page'
-import { formatDate } from '../../../utils/format'
+import { formatDate, searchText } from '../../../utils/format'
 import { useListParams } from '../../../utils/useListParams'
 
 export function ClientsPage() {
   const list = useListParams('createdAt,desc')
   const [q, setQ] = useState(list.get('q'))
   const { data, error, isLoading } = useClients({
-    q: list.get('q') || undefined,
+    q: searchText(list.get('q')) || undefined,
     page: list.page,
     size: 20,
     sort: [list.sort],
@@ -77,15 +77,15 @@ export function ClientsPage() {
               {data.items.map((c) => (
                 <Row key={c.id}>
                   <WhoCell main={c.displayName} />
-                  <WhoCell main={c.email} sub={c.phone} />
-                  <td>
+                  <WhoCell label="Contact" main={c.email ?? c.phone} sub={c.email ? c.phone : 'Créé au guichet'} />
+                  <td data-label="Identité">
                     <StatusChip kind="kyc" status={c.kycStatus} />
                   </td>
-                  <td>{formatDate(c.createdAt)}</td>
-                  <td>
+                  <td data-label="Inscrit le">{formatDate(c.createdAt)}</td>
+                  <td data-label="Compte">
                     <MiniStamp tone={c.enabled ? 'green' : 'red'}>{c.enabled ? 'Actif' : 'Désactivé'}</MiniStamp>
                   </td>
-                  <td>
+                  <td className="corner">
                     {c.kycStatus === 'VALIDATED' && (
                       <ButtonLink to={`/bo/clients/${c.id}/portefeuille`} size="sm" variant="ghost" icon="wallet">
                         Portefeuille
