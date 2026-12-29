@@ -16,7 +16,6 @@ import { todayIso } from '../../../utils/format'
 import { newIdempotencyKey } from '../../../utils/idempotency'
 
 const KNOWN = ['file', 'depositDate', 'declaredReference', 'collectionPointId']
-const MAX_BYTES = 5 * 1024 * 1024
 
 interface Props {
   transfer: TransferView
@@ -44,7 +43,7 @@ export function DepositProofForm({ transfer, points, n = 2 }: Props) {
   const globalError = mutation.error && !Object.keys(errors).some((k) => KNOWN.includes(k))
 
   function pick(f: File) {
-    setFileError(f.size > MAX_BYTES ? 'Fichier trop lourd (5 Mo au plus).' : undefined)
+    setFileError(undefined)
     setFile(f)
     mutation.reset()
   }
