@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useKycDecision, type KycDecisionAction } from '../../../api/boKyc'
 import { errorCode } from '../../../api/errors'
-import { keys } from '../../../api/keys'
+import { keys, type KycScope } from '../../../api/keys'
 import type { KycFile } from '../../../api/types'
 import { Button } from '../../../components/actions/Button'
 import { ConfirmDialog } from '../../../components/overlays/ConfirmDialog'
@@ -12,13 +12,19 @@ import { useToast } from '../../../components/feedback/useToast'
 
 const DONE: Record<KycDecisionAction, string> = {
   VALIDATE: 'Identité validée.',
-  REQUEST_COMPLEMENT: 'Complément demandé au client.',
+  REQUEST_COMPLEMENT: 'Complément demandé.',
   REJECT: 'Dossier rejeté.',
 }
 
-export function KycDecision({ file, onDone }: { file: KycFile; onDone: () => void }) {
+interface KycDecisionProps {
+  scope: KycScope
+  file: KycFile
+  onDone: () => void
+}
+
+export function KycDecision({ scope, file, onDone }: KycDecisionProps) {
   const [open, setOpen] = useState<KycDecisionAction | null>(null)
-  const decision = useKycDecision(file.id ?? '')
+  const decision = useKycDecision(scope, file.id ?? '')
   const toast = useToast()
   const qc = useQueryClient()
 
@@ -43,7 +49,7 @@ export function KycDecision({ file, onDone }: { file: KycFile; onDone: () => voi
           if (errorCode(err) === 'VERSION_CONFLICT' || errorCode(err) === 'INVALID_STATUS_TRANSITION') {
             toast.show('Le dossier a changé entre-temps. Les données sont rechargées.', 'error')
             setOpen(null)
-            qc.invalidateQueries({ queryKey: keys.boKycFile(file.id ?? '') })
+            qc.invalidateQueries({ queryKey: keys.kycFile(scope, file.id ?? '') })
           }
         },
       },
@@ -51,6 +57,8 @@ export function KycDecision({ file, onDone }: { file: KycFile; onDone: () => voi
   }
 
   const name = file.client?.displayName ?? [file.firstNames, file.lastName].filter(Boolean).join(' ')
+  // au guichet, c'est l'agence qui lit le motif
+  const reasonHelp = file.counterCheck ? "Ce motif est affiché à l'agence." : undefined
 
   return (
     <>
@@ -85,9 +93,14 @@ export function KycDecision({ file, onDone }: { file: KycFile; onDone: () => voi
       {open === 'REQUEST_COMPLEMENT' && (
         <ReasonDialog
           title="Demander un complément"
-          description="Le client pourra corriger son dossier puis le soumettre à nouveau."
+          description={
+            file.counterCheck
+              ? "L'agence corrigera la fiche avec le client, puis refera le contrôle."
+              : 'Le client pourra corriger son dossier puis le soumettre à nouveau.'
+          }
           confirmLabel="Envoyer la demande"
           reasonLabel="Ce qui manque ou doit être corrigé"
+          reasonHelp={reasonHelp}
           busy={decision.isPending}
           error={decision.error}
           onConfirm={(reason) => run('REQUEST_COMPLEMENT', reason)}
@@ -99,6 +112,7 @@ export function KycDecision({ file, onDone }: { file: KycFile; onDone: () => voi
           title="Rejeter le dossier"
           description="Le client ne pourra pas envoyer d'argent avec ce dossier."
           confirmLabel="Rejeter"
+          reasonHelp={reasonHelp}
           danger
           busy={decision.isPending}
           error={decision.error}

@@ -1,8 +1,9 @@
-// Examen d'un dossier KYC : identité, pièce recto / verso, consentements, historique, décision
+// Examen d'un dossier KYC : identité, contrôle fait au guichet, pièce recto / verso, consentements, historique, décision
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import { useBoKycFile } from '../../../api/boKyc'
+import { useKycFile } from '../../../api/boKyc'
 import { errorMessage } from '../../../api/errors'
+import type { KycScope } from '../../../api/keys'
 import { CustodyActions } from '../../../components/transfer/CustodyChain'
 import { Empty } from '../../../components/feedback/Empty'
 import { IdDocs } from '../../../components/documents/IdDocs'
@@ -21,11 +22,11 @@ import { CONSENT, KYC_STATUS } from '../../../utils/labels'
 import { historyEntries, identityItems } from '../../kyc/shared/kycView'
 import { KycDecision } from './KycDecision'
 
-export function BoKycPage() {
+export function BoKycPage({ scope = 'staff' }: { scope?: KycScope }) {
   const { id = '' } = useParams()
-  const { data: f, error, isLoading } = useBoKycFile(id)
+  const { data: f, error, isLoading } = useKycFile(scope, id)
   const [landed, setLanded] = useState(false)
-  const back = { to: '/bo/kyc', label: 'Dossiers KYC' }
+  const back = { to: scope === 'staff' ? '/bo/kyc' : '/partenaire/kyc', label: 'Dossiers KYC' }
 
   if (isLoading) {
     return (
@@ -48,6 +49,7 @@ export function BoKycPage() {
     )
   }
 
+  const check = f.counterCheck
   const name = f.client?.displayName ?? ([f.firstNames, f.lastName].filter(Boolean).join(' ') || 'Client')
   const decided = f.status === 'VALIDATED' || f.status === 'REJECTED' || f.status === 'COMPLEMENT_REQUESTED'
   const tone = f.status === 'VALIDATED' ? 'green' : f.status === 'REJECTED' ? 'red' : undefined
@@ -58,19 +60,27 @@ export function BoKycPage() {
         back={back}
         title={name}
         meta={f.submittedAt ? `Soumis le ${formatDateTime(f.submittedAt)}` : 'Dossier non soumis'}
-        actions={<StatusPill kind="kyc" status={f.status} />}
+        actions={<StatusPill kind="kyc" status={f.expired ? 'EXPIRED' : f.status} />}
       />
 
       {f.statusReason && (
-        <Notice tone={f.status === 'REJECTED' ? 'red' : 'amber'} title="Motif communiqué au client">
+        <Notice
+          tone={f.status === 'REJECTED' ? 'red' : 'amber'}
+          title={check ? "Motif communiqué à l'agence" : 'Motif communiqué au client'}
+        >
           {f.statusReason}
+        </Notice>
+      )}
+      {f.expired && (
+        <Notice tone="amber" title="Pièce d'identité expirée">
+          Le client ne peut plus envoyer d'argent tant que sa nouvelle pièce n'est pas enregistrée puis validée.
         </Notice>
       )}
 
       <Grid kind="detail">
         <Column>
           <Sheet title="Identité déclarée">
-            <KeyValues items={identityItems(f)} />
+            <KeyValues items={identityItems(f, Boolean(check))} />
           </Sheet>
           <Sheet title="Pièce d'identité" hint="Recto et verso, à comparer avec les données déclarées">
             {f.documents.some((d) => !d.replacedAt) ? (
@@ -79,7 +89,19 @@ export function BoKycPage() {
               <Empty title="Aucune pièce envoyée" icon="id" />
             )}
           </Sheet>
-          <Sheet title="Décision" hint="Le motif est communiqué au client">
+          {check && (
+            <Sheet title="Contrôle au guichet" hint="Pièce originale vue par l'agent, en présence du client">
+              <KeyValues
+                items={[
+                  { label: 'Agence', value: check.agencyLabel },
+                  { label: 'Contrôlé par', value: check.checkedByName ?? '—' },
+                  { label: 'Le', value: formatDateTime(check.checkedAt) },
+                  { label: 'Remarque', value: check.note ?? '—' },
+                ]}
+              />
+            </Sheet>
+          )}
+          <Sheet title="Décision" hint={check ? "Le motif est affiché à l'agence" : 'Le motif est communiqué au client'}>
             <div className="sheet__body">
               {decided && f.decidedAt ? (
                 <Stamp
@@ -87,6 +109,7 @@ export function BoKycPage() {
                   tone={tone}
                   tilt={-4}
                   title={KYC_STATUS[f.status]}
+                  by={f.decidedByName}
                   date={formatStamp(f.decidedAt)}
                   landing={landed}
                 />
@@ -95,16 +118,22 @@ export function BoKycPage() {
               )}
             </div>
             <CustodyActions text="Chaque décision est enregistrée dans l'historique du dossier.">
-              <KycDecision file={f} onDone={() => setLanded(true)} />
+              <KycDecision scope={scope} file={f} onDone={() => setLanded(true)} />
             </CustodyActions>
           </Sheet>
         </Column>
 
         <Side kind="detail">
           {f.client && (
-            <Sheet title="Compte client">
+            <Sheet title="Client">
               <Parties
-                items={[{ role: 'Titulaire', name: f.client.displayName, lines: [f.client.phone, f.client.email] }]}
+                items={[
+                  {
+                    role: 'Titulaire',
+                    name: f.client.displayName,
+                    lines: [f.client.phone, f.client.email ?? 'Fiche créée au guichet, sans compte en ligne'],
+                  },
+                ]}
               />
             </Sheet>
           )}

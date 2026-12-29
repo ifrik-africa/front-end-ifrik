@@ -1,9 +1,10 @@
-// Dossiers KYC des clients : onglets par statut (soumis par défaut), recherche
+// Dossiers KYC : onglets par statut (soumis par défaut), pour le back-office ou un super partenaire habilité
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { useBoKycList } from '../../../api/boKyc'
+import { useKycList } from '../../../api/boKyc'
 import { useDashboard } from '../../../api/dashboard'
 import { errorMessage } from '../../../api/errors'
+import type { KycScope } from '../../../api/keys'
 import type { KycStatus } from '../../../api/types'
 import { Button } from '../../../components/actions/Button'
 import { Empty } from '../../../components/feedback/Empty'
@@ -20,20 +21,22 @@ import { NumCell, Row, Table, WhoCell } from '../../../components/data/Table'
 import { SortHeader } from '../../../components/data/SortHeader'
 import { Tabs } from '../../../components/navigation/Tabs'
 import { Page } from '../../../layout/Page'
-import { formatDate, formatDateTime } from '../../../utils/format'
+import { formatDate, formatDateTime, searchText } from '../../../utils/format'
 import { KYC_STATUS } from '../../../utils/labels'
 import { useListParams } from '../../../utils/useListParams'
 
 const TABS: (KycStatus | 'ALL')[] = ['SUBMITTED', 'COMPLEMENT_REQUESTED', 'VALIDATED', 'REJECTED', 'DRAFT', 'ALL']
 
-export function BoKycListPage() {
+export function BoKycListPage({ scope = 'staff' }: { scope?: KycScope }) {
+  // le super partenaire voit les dossiers contrôlés par ses agents, sans recherche ni compteurs
+  const staff = scope === 'staff'
   const list = useListParams('submittedAt,asc')
   const tab = (list.get('status') || 'SUBMITTED') as KycStatus | 'ALL'
   const [q, setQ] = useState(list.get('q'))
-  const { data: dashboard } = useDashboard()
-  const { data, error, isLoading } = useBoKycList({
+  const { data: dashboard } = useDashboard(staff)
+  const { data, error, isLoading } = useKycList(scope, {
     status: tab === 'ALL' ? undefined : [tab],
-    q: list.get('q') || undefined,
+    q: searchText(list.get('q')) || undefined,
     page: list.page,
     size: 20,
     sort: [list.sort],
@@ -41,7 +44,14 @@ export function BoKycListPage() {
 
   return (
     <Page>
-      <PageHead title="Dossiers KYC" meta="Vérification de l'identité des clients avant leur premier envoi." />
+      <PageHead
+        title="Dossiers KYC"
+        meta={
+          staff
+            ? "Vérification de l'identité des clients avant leur premier envoi."
+            : 'Identités contrôlées au guichet par vos agents, à approuver avant le premier envoi.'
+        }
+      />
       <Sheet
         aside={
           <Tabs
@@ -55,18 +65,19 @@ export function BoKycListPage() {
             }))}
           />
         }
-
       >
-        <Filters onSubmit={() => list.setFilters({ q: q.trim() })}>
-          <Field label="Recherche" small className="field--grow">
-            {(c) => (
-              <input {...c} type="search" placeholder="Nom, e-mail, téléphone" value={q} onChange={(e) => setQ(e.target.value)} />
-            )}
-          </Field>
-          <Button type="submit" variant="ghost" icon="search">
-            Rechercher
-          </Button>
-        </Filters>
+        {staff && (
+          <Filters onSubmit={() => list.setFilters({ q: q.trim() })}>
+            <Field label="Recherche" small className="field--grow">
+              {(c) => (
+                <input {...c} type="search" placeholder="Nom, e-mail, téléphone" value={q} onChange={(e) => setQ(e.target.value)} />
+              )}
+            </Field>
+            <Button type="submit" variant="ghost" icon="search">
+              Rechercher
+            </Button>
+          </Filters>
+        )}
 
         {error && (
           <div className="sheet__body">
@@ -80,6 +91,7 @@ export function BoKycListPage() {
         {data && data.items.length > 0 && (
           <>
             <Table
+              queue
               caption="Dossiers KYC"
               head={
                 <>
@@ -98,7 +110,7 @@ export function BoKycListPage() {
               }
             >
               {data.items.map((k) => {
-                const to = `/bo/kyc/${k.id}`
+                const to = `${staff ? '/bo' : '/partenaire'}/kyc/${k.id}`
                 return (
                   <Row key={k.id} to={to}>
                     <NumCell main={k.submittedAt ? formatDate(k.submittedAt) : '—'} sub={k.submittedAt ? formatDateTime(k.submittedAt).split(' à ')[1] : 'non soumis'} />
@@ -106,11 +118,11 @@ export function BoKycListPage() {
                       main={[k.firstNames, k.lastName].filter(Boolean).join(' ') || 'Sans nom'}
                       sub={[k.phone, k.email].filter(Boolean).join(' · ')}
                     />
-                    <td>{k.residenceCountry ?? '—'}</td>
-                    <td>
+                    <td className="wide">{k.residenceCountry ?? '—'}</td>
+                    <td className="corner">
                       <StatusChip kind="kyc" status={k.status} />
                     </td>
-                    <td>
+                    <td className="wide">
                       <Link className="btn btn--icon btn--sm" to={to} aria-label="Ouvrir le dossier">
                         <Icon name="chevronRight" />
                       </Link>
