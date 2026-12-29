@@ -1,29 +1,64 @@
-// Accueil du guichet : solde de l'agence, transfert à traiter par référence, portefeuilles, dernières opérations
+// Accueil du guichet : nouvelle demande de transfert en premier, puis ce qui reste à encaisser, espèces et portefeuilles
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useMyAgency, useMyUvOperations } from '../../api/agency'
+import { useDeskRequests } from '../../api/deskRequests'
 import { errorMessage } from '../../api/errors'
 import { useSession } from '../../auth/useSession'
 import { Button, ButtonLink } from '../../components/actions/Button'
+import { Empty } from '../../components/feedback/Empty'
 import { Notice } from '../../components/feedback/Notice'
 import { SkeletonBlock } from '../../components/feedback/Skeleton'
 import { Field } from '../../components/forms/Field'
 import { Filters } from '../../components/forms/Filters'
 import { OperationsTable } from '../../components/ledger/OperationsTable'
 import { PageHead } from '../../components/navigation/PageHead'
-import { Sheet } from '../../components/overlays/Sheet'
+import { CountBadge, Sheet, SheetBody } from '../../components/overlays/Sheet'
 import { Column, Grid, Page, Side } from '../../layout/Page'
 import { countryLabel } from '../../utils/labels'
 import { AgencyCounters } from '../agency/AgencyCounters'
 import { isLow } from '../agency/lowBalance'
+import { RequestList } from './requests/RequestList'
+import { VIEW_STATUS } from './requests/requestView'
 
-export function AgentHomePage() {
-  const user = useSession()?.user
-  const { data: agency, error, isLoading } = useMyAgency()
-  const operations = useMyUvOperations(0)
+function RequestsToCollect() {
+  const { data, error } = useDeskRequests({
+    status: VIEW_STATUS.collect,
+    page: 0,
+    size: 4,
+    sort: ['createdAt,desc'],
+  })
+  const count = data?.totalElements ?? 0
+  return (
+    <Sheet
+      title={<>Demandes à encaisser {count > 0 && <CountBadge>{count}</CountBadge>}</>}
+      aside={
+        <ButtonLink to="/guichet/demandes" variant="ghost" size="sm">
+          Toutes les demandes
+        </ButtonLink>
+      }
+    >
+      {!data && !error && <SkeletonBlock lines={3} />}
+      {error && (
+        <SheetBody>
+          <Notice tone="red" live title="Demandes indisponibles">
+            {errorMessage(error)}
+          </Notice>
+        </SheetBody>
+      )}
+      {data && count === 0 && (
+        <Empty title="Aucune demande en attente" icon="check">
+          Les demandes enregistrées et non encaissées apparaîtront ici.
+        </Empty>
+      )}
+      {data && count > 0 && <RequestList items={data.items} />}
+    </Sheet>
+  )
+}
+
+function CashTransfer() {
   const [reference, setReference] = useState('')
   const navigate = useNavigate()
-  const firstName = user?.displayName.split(' ')[0]
 
   function find() {
     const ref = reference.trim().toUpperCase()
@@ -31,10 +66,44 @@ export function AgentHomePage() {
   }
 
   return (
+    <Sheet title="Payer un retrait" hint="Avec la référence et le code du bénéficiaire">
+      <Filters onSubmit={find}>
+        <Field label="Référence" small className="field--grow">
+          {(c) => (
+            <input
+              {...c}
+              className="mono"
+              autoComplete="off"
+              placeholder="IFK-…"
+              value={reference}
+              onChange={(e) => setReference(e.target.value)}
+            />
+          )}
+        </Field>
+        <Button type="submit" variant="primary" icon="search">
+          Rechercher
+        </Button>
+      </Filters>
+    </Sheet>
+  )
+}
+
+export function AgentHomePage() {
+  const user = useSession()?.user
+  const { data: agency, error, isLoading } = useMyAgency()
+  const operations = useMyUvOperations(0)
+  const firstName = user?.displayName.split(' ')[0]
+
+  return (
     <Page>
       <PageHead
         title={firstName ? `Bonjour ${firstName}` : 'Bonjour'}
         meta={agency ? `${agency.name} · ${agency.code} · ${agency.city}, ${countryLabel(agency.country)}` : undefined}
+        actions={
+          <ButtonLink to="/guichet/nouvelle-demande" variant="gold" icon="plus">
+            Nouvelle demande de transfert
+          </ButtonLink>
+        }
       />
 
       {error && (
@@ -65,56 +134,41 @@ export function AgentHomePage() {
           Les dépôts et les encaissements consomment des UV : demandez-en à votre super partenaire.
         </Notice>
       )}
-      {agency && <AgencyCounters agency={agency} />}
 
       <Grid kind="dash">
         <Column>
-          <Sheet
-            title="Dernières opérations"
-            aside={
-              <ButtonLink to="/guichet/uv" variant="ghost" size="sm">
-                Tout le relevé
-              </ButtonLink>
-            }
-          >
-            {operations.isLoading && <SkeletonBlock lines={4} />}
-            {operations.data && (
-              <OperationsTable
-                data={{ ...operations.data, items: operations.data.items.slice(0, 6) }}
-                caption="Dernières opérations de l'agence"
-              />
-            )}
-          </Sheet>
+          <RequestsToCollect />
         </Column>
         <Side kind="dash">
-          <Sheet title="Transfert en espèces" hint="Dépôt au départ ou retrait à l'arrivée">
-            <Filters onSubmit={find}>
-              <Field label="Référence" small className="field--grow">
-                {(c) => (
-                  <input
-                    {...c}
-                    className="mono"
-                    autoComplete="off"
-                    placeholder="IFK-…"
-                    value={reference}
-                    onChange={(e) => setReference(e.target.value)}
-                  />
-                )}
-              </Field>
-              <Button type="submit" variant="primary" icon="search">
-                Rechercher
-              </Button>
-            </Filters>
-          </Sheet>
+          <CashTransfer />
           <Sheet title="Portefeuille d'un client" hint="Dépôt ou retrait d'espèces">
-            <div className="sheet__body">
-              <ButtonLink to="/guichet/portefeuilles" variant="gold" icon="wallet" size="block">
+            <SheetBody>
+              <ButtonLink to="/guichet/portefeuilles" variant="ghost" icon="wallet" size="block">
                 Dépôt ou retrait
               </ButtonLink>
-            </div>
+            </SheetBody>
           </Sheet>
         </Side>
       </Grid>
+
+      {agency && <AgencyCounters agency={agency} />}
+
+      <Sheet
+        title="Dernières opérations"
+        aside={
+          <ButtonLink to="/guichet/uv" variant="ghost" size="sm">
+            Tout le relevé
+          </ButtonLink>
+        }
+      >
+        {operations.isLoading && <SkeletonBlock lines={4} />}
+        {operations.data && (
+          <OperationsTable
+            data={{ ...operations.data, items: operations.data.items.slice(0, 6) }}
+            caption="Dernières opérations de l'agence"
+          />
+        )}
+      </Sheet>
     </Page>
   )
 }

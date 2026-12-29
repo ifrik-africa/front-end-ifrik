@@ -1,28 +1,25 @@
 // Transfert IFRIK au guichet : recherche par référence, encaissement du dépôt (départ) ou paiement du retrait (arrivée)
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { useCashIn, useCashOut, useDeskTransfer } from '../../api/desk'
-import { ApiError, errorCode, errorMessage } from '../../api/errors'
-import type { AgencyTransfer } from '../../api/types'
-import { Button } from '../../components/actions/Button'
+import { useDeskTransfer } from '../../api/desk'
+import { useDeskRequest } from '../../api/deskRequests'
+import { ApiError, errorMessage } from '../../api/errors'
+import type { AgencyTransfer, CounterRequest } from '../../api/types'
+import { Button, ButtonLink } from '../../components/actions/Button'
 import { KeyValues } from '../../components/data/KeyValues'
 import { Empty } from '../../components/feedback/Empty'
 import { Notice } from '../../components/feedback/Notice'
 import { SkeletonBlock } from '../../components/feedback/Skeleton'
 import { Field } from '../../components/forms/Field'
 import { Filters } from '../../components/forms/Filters'
-import { PinInput } from '../../components/forms/PinInput'
 import { PageHead } from '../../components/navigation/PageHead'
-import { ConfirmDialog } from '../../components/overlays/ConfirmDialog'
 import { Sheet } from '../../components/overlays/Sheet'
-import { Stamp } from '../../components/status/Stamp'
 import { StatusChip } from '../../components/status/Status'
-import { CustodyActions } from '../../components/transfer/CustodyChain'
 import { Page } from '../../layout/Page'
-import { formatStamp, formatXaf } from '../../utils/format'
-import '../transfers/deposit/DepositInstructions.css'
-import '../transfers/new/QuoteSummary.css'
-import './Desk.css'
+import { formatDateTime } from '../../utils/format'
+import { REQUEST_STATUS } from '../../utils/labels'
+import { CashOut } from './CashOut'
+import { CashIn } from './requests/CashIn'
 
 function ReferenceSearch({ initial, onSearch }: { initial: string; onSearch: (ref: string) => void }) {
   const [value, setValue] = useState(initial)
@@ -47,125 +44,49 @@ function ReferenceSearch({ initial, onSearch }: { initial: string; onSearch: (re
   )
 }
 
-/** message d'un code de retrait refusé */
-function pickupError(err: unknown): string | undefined {
-  const code = errorCode(err)
-  if (code === 'INVALID_PICKUP_CODE') return 'Code incorrect. Après 5 erreurs, le retrait est bloqué.'
-  if (code === 'PICKUP_CODE_LOCKED') return 'Trop de codes faux : retrait bloqué. Le client doit contacter IFRIK.'
-  return undefined
+function operationTitle({ operation, status }: AgencyTransfer): string {
+  if (operation === 'CASH_OUT') return status === 'PAID' ? 'Retrait payé' : 'Retrait à payer'
+  return status === 'DEPOSIT_CONFIRMED' ? 'Dépôt encaissé' : 'Dépôt à encaisser'
 }
 
-function CashIn({ t }: { t: AgencyTransfer }) {
-  const cashIn = useCashIn()
-  const [open, setOpen] = useState(false)
-
-  if (cashIn.isSuccess) {
-    return (
-      <div className="issued desk-done" role="status">
-        <Stamp size="md" title="Encaissé" sub={t.reference} date={formatStamp(new Date().toISOString())} tone="green" landing />
-        <p>Dépôt confirmé : le transfert part vers le bénéficiaire. L'expéditeur est prévenu sur son téléphone.</p>
-      </div>
-    )
+/** pourquoi une demande de l'agence n'a plus rien à faire ici */
+function ownRequestText(r: CounterRequest): string {
+  switch (r.status) {
+    case 'DEPOSIT_CONFIRMED':
+      return 'Espèces déjà encaissées. IFRIK doit autoriser le décaissement avant tout paiement.'
+    case 'PROCESSING':
+      return "Le bénéficiaire peut être payé dans le pays d'arrivée."
+    case 'PAID':
+      return `Payée le ${formatDateTime(r.paidAt)} : elle ne peut pas être payée une deuxième fois.`
+    case 'PROOF_SUBMITTED':
+      return 'IFRIK vérifie le justificatif de dépôt envoyé par le client.'
+    default:
+      return r.statusReason ?? 'Rien à encaisser ni à payer pour cette demande.'
   }
-
-  return (
-    <>
-      <div className="sheet__body">
-        <div className="amount-due">
-          <span>À encaisser en espèces</span>
-          <strong className="mono">{formatXaf(t.cashXaf)}</strong>
-          <small>Montant envoyé et frais compris. Le même montant est débité de votre solde UV.</small>
-        </div>
-      </div>
-      <CustodyActions text="Comptez les espèces avant de confirmer : l'opération ne peut pas être annulée.">
-        <Button variant="gold" icon="cash" onClick={() => setOpen(true)}>
-          Confirmer l'encaissement
-        </Button>
-      </CustodyActions>
-      {open && (
-        <ConfirmDialog
-          title="Confirmer l'encaissement"
-          description={`Vous avez reçu ${formatXaf(t.cashXaf)} en espèces pour le transfert ${t.reference}.`}
-          confirmLabel="J'ai reçu les espèces"
-          variant="gold"
-          busy={cashIn.isPending}
-          error={cashIn.error}
-          onClose={() => {
-            setOpen(false)
-            cashIn.reset()
-          }}
-          onConfirm={() => cashIn.mutate({ reference: t.reference, version: t.version }, { onSuccess: () => setOpen(false) })}
-        />
-      )}
-    </>
-  )
 }
 
-function CashOut({ t }: { t: AgencyTransfer }) {
-  const cashOut = useCashOut()
-  const [code, setCode] = useState('')
-  const [touched, setTouched] = useState(false)
-  const [open, setOpen] = useState(false)
-  const codeError = (touched && code.length !== 8 ? 'Le code contient 8 chiffres.' : undefined) ?? pickupError(cashOut.error)
-
-  if (cashOut.isSuccess) {
+function NothingToDo({ own }: { own: CounterRequest | undefined }) {
+  if (own) {
     return (
-      <div className="issued desk-done" role="status">
-        <Stamp size="md" title="Payé" sub={t.reference} date={formatStamp(new Date().toISOString())} tone="green" landing />
-        <p>Remettez {formatXaf(t.cashXaf)} au bénéficiaire. Le même montant est crédité sur votre solde UV.</p>
-      </div>
-    )
-  }
-
-  return (
-    <>
-      <div className="sheet__body">
-        <div className="amount-due">
-          <span>À remettre au bénéficiaire</span>
-          <strong className="mono">{formatXaf(t.cashXaf)}</strong>
-          <small>Vérifiez sa pièce d'identité : {t.beneficiaryFullName}.</small>
-        </div>
-      </div>
-      <Filters
-        onSubmit={() => {
-          setTouched(true)
-          if (code.length === 8) setOpen(true)
-        }}
+      <Notice
+        tone="gold"
+        live
+        title={REQUEST_STATUS[own.status]}
+        actions={
+          <ButtonLink to={`/guichet/demandes/${own.reference}`} variant="primary" size="sm">
+            Voir la demande
+          </ButtonLink>
+        }
       >
-        <Field label="Code de retrait" help="Les 8 chiffres reçus par l'expéditeur." error={codeError} className="field--grow">
-          {(c) => <PinInput {...c} length={8} value={code} onChange={setCode} placeholder="••••••••" />}
-        </Field>
-        <Button type="submit" variant="gold" icon="payout">
-          Payer
-        </Button>
-      </Filters>
-      {open && (
-        <ConfirmDialog
-          title="Payer le bénéficiaire"
-          description={`Pièce d'identité de ${t.beneficiaryFullName} vérifiée ? Vous remettez ${formatXaf(t.cashXaf)} en espèces.`}
-          confirmLabel="Payer le retrait"
-          variant="gold"
-          busy={cashOut.isPending}
-          error={pickupError(cashOut.error) ? undefined : cashOut.error}
-          onClose={() => setOpen(false)}
-          onConfirm={() =>
-            cashOut.mutate(
-              { reference: t.reference, version: t.version, pickupCode: code },
-              {
-                onSuccess: () => setOpen(false),
-                onError: (err) => {
-                  // code refusé : retour au champ du code
-                  if (pickupError(err)) {
-                    setOpen(false)
-                    setCode('')
-                  }
-                },
-              },
-            )
-          }
-        />
-      )}
-    </>
+        {ownRequestText(own)}
+      </Notice>
+    )
+  }
+  return (
+    <Notice tone="amber" live title="Rien à encaisser ni à payer ici pour cette référence">
+      Un dépôt s'encaisse dans le pays de départ. Un retrait se paie dans le pays d'arrivée, une seule fois, après
+      l'encaissement et l'autorisation d'IFRIK. Vérifiez aussi la référence.
+    </Notice>
   )
 }
 
@@ -174,12 +95,14 @@ export function DeskTransferPage() {
   const reference = (params.get('ref') ?? '').trim().toUpperCase()
   const { data: t, error, isLoading } = useDeskTransfer(reference)
   const notFound = error instanceof ApiError && error.status === 404
+  // seules les demandes saisies à un guichet ont leur page ; un transfert préparé en ligne n'en a pas
+  const own = useDeskRequest(reference, notFound || t?.status === 'DEPOSIT_CONFIRMED')
 
   return (
     <Page narrow>
       <PageHead
         title="Transferts en espèces"
-        meta="Encaisser le dépôt d'un expéditeur au départ, ou payer un bénéficiaire à l'arrivée."
+        meta="Payer un bénéficiaire avec son code, ou encaisser un transfert préparé en ligne par le client."
       />
 
       <Sheet title="Rechercher un transfert" hint="Référence donnée par le client">
@@ -187,16 +110,12 @@ export function DeskTransferPage() {
       </Sheet>
 
       {!reference && <Empty title="Saisissez une référence pour commencer" icon="search" />}
-      {isLoading && (
+      {(isLoading || (notFound && own.isLoading)) && (
         <Sheet>
           <SkeletonBlock lines={3} />
         </Sheet>
       )}
-      {notFound && (
-        <Notice tone="amber" live title="Rien à faire au guichet">
-          {errorMessage(error)} Vérifiez la référence, le pays et l'état du transfert.
-        </Notice>
-      )}
+      {notFound && !own.isLoading && <NothingToDo own={own.data} />}
       {error && !notFound && (
         <Notice tone="red" live title="Recherche impossible">
           {errorMessage(error)}
@@ -204,11 +123,7 @@ export function DeskTransferPage() {
       )}
 
       {t && (
-        <Sheet
-          key={t.reference}
-          title={t.operation === 'CASH_OUT' ? 'Retrait à payer' : 'Dépôt à encaisser'}
-          aside={<StatusChip status={t.status} />}
-        >
+        <Sheet key={t.reference} title={operationTitle(t)} aside={<StatusChip kind="requestShort" status={t.status} />}>
           <KeyValues
             items={[
               { label: 'Référence', value: <span className="mono">{t.reference}</span> },
@@ -219,7 +134,22 @@ export function DeskTransferPage() {
               ...(t.beneficiaryFullName ? [{ label: 'Bénéficiaire', value: t.beneficiaryFullName }] : []),
             ]}
           />
-          {t.operation === 'CASH_OUT' ? <CashOut t={t} /> : <CashIn t={t} />}
+          {t.operation === 'CASH_OUT' ? (
+            <CashOut t={t} />
+          ) : (
+            <CashIn
+              reference={t.reference}
+              version={t.version}
+              dueXaf={t.cashXaf}
+              next={
+                own.data && (
+                  <ButtonLink to={`/guichet/demandes/${t.reference}`} variant="primary">
+                    Voir la demande
+                  </ButtonLink>
+                )
+              }
+            />
+          )}
         </Sheet>
       )}
     </Page>

@@ -23,8 +23,6 @@ import { Parties } from '../../components/transfer/Parties'
 import { Grid, Page } from '../../layout/Page'
 import { formatAmount, formatStamp, formatTime, formatXaf, parseAmount, typedAmount } from '../../utils/format'
 import { newIdempotencyKey } from '../../utils/idempotency'
-import '../transfers/new/QuoteSummary.css'
-import './Desk.css'
 
 type Op = 'deposit' | 'withdrawal'
 
@@ -90,7 +88,7 @@ function WalletOperation({ op, onDone }: { op: Op; onDone: () => void }) {
 
   if (deposit.isSuccess) {
     return (
-      <div className="issued desk-done" role="status">
+      <div className="issued issued--end" role="status">
         <Stamp
           size="md"
           title="Déposé"
@@ -111,7 +109,7 @@ function WalletOperation({ op, onDone }: { op: Op; onDone: () => void }) {
 
   if (withdrawal.isSuccess) {
     return (
-      <div className="issued desk-done" role="status">
+      <div className="issued issued--end" role="status">
         <Stamp
           size="md"
           title="Proposé"
@@ -172,7 +170,13 @@ function WalletOperation({ op, onDone }: { op: Op; onDone: () => void }) {
           <FormSection n={2} title="Montant" last>
             <Field
               label={op === 'deposit' ? 'Espèces reçues' : 'Espèces à remettre'}
-              help={op === 'withdrawal' ? 'Les frais sont débités du portefeuille du client.' : undefined}
+              help={
+                !holder
+                  ? 'Vérifiez d’abord le client : le montant se saisit ensuite.'
+                  : op === 'withdrawal'
+                    ? 'Les frais sont débités du portefeuille du client.'
+                    : undefined
+              }
               error={amountError}
             >
               {(c) => (
@@ -252,8 +256,11 @@ function DeskWithdrawals() {
         {data.items.map((w) => (
           <Row key={w.id}>
             <WhoCell main={w.clientName} sub={w.clientPhone} />
-            <td className="amt">{formatAmount(w.amountXaf)}</td>
+            <td className="amt" data-label="Espèces">
+              {formatAmount(w.amountXaf)}
+            </td>
             <WhoCell
+              corner
               main={<StatusChip kind="withdrawal" status={w.status} />}
               sub={
                 w.status === 'PENDING'
