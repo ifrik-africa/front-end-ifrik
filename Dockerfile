@@ -56,9 +56,10 @@ server {
         add_header Cache-Control "public, immutable";
     }
 
-    # Routes de l'application : tout revient sur index.html
+    # Routes de l'application : tout revient sur index.html, revérifié à chaque visite pour servir la dernière version
     location / {
         try_files $uri /index.html;
+        add_header Cache-Control "no-cache";
     }
 }
 EOF
