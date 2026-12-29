@@ -35,6 +35,12 @@
   font: 700 14px var(--ifk-f-stamp); letter-spacing: .12em; text-transform: uppercase; color: var(--ifk-ink-3);
 }
 
+/* cachet posé après une action, avec sa suite */
+.issued { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 18px 20px 0; padding: 18px 16px; border-radius: 12px; background: var(--ifk-paper); text-align: center; }
+.issued p { font-size: 14px; color: var(--ifk-ink-2); }
+.issued__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.issued--end { margin-bottom: 20px; }
+
 /* petit cachet dans les tableaux */
 .mini-stamp {
   display: inline-block; padding: 2px 6px;

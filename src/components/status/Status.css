@@ -3,11 +3,14 @@
 .chip .ico { width: 13px; height: 13px; }
 .dot { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--bar, var(--tone-dot, var(--ifk-ink-3))); }
 
-/* Statut (pastille) */
+/* Statut (pastille) ; un libellé long passe à la ligne sur téléphone */
 .status {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 8px 14px; border: 1px solid var(--tone-line, var(--ifk-rule-strong)); border-radius: 999px;
   background: var(--tone-bg, var(--ifk-paper-2)); color: var(--tone, var(--ifk-ink-2));
   font-size: 14px; font-weight: 700; white-space: nowrap;
 }
-.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tone-dot, var(--ifk-ink-3)); box-shadow: 0 0 0 2px var(--tone-ring, var(--ifk-rule-strong)); }
+@media (max-width: 760px) {
+  .status { white-space: normal; }
+}
+.status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--tone-dot, var(--ifk-ink-3)); box-shadow: 0 0 0 2px var(--tone-ring, var(--ifk-rule-strong)); }

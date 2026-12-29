@@ -4,6 +4,8 @@ import {
   KYC_STATUS,
   PIN_STATUS,
   PROOF_STATUS,
+  REQUEST_STATUS,
+  REQUEST_STATUS_SHORT,
   TRANSFER_STATUS,
   UV_REQUEST_STATUS,
   WALLET_STATUS,
@@ -13,7 +15,10 @@ import './Status.css'
 
 const LABELS = {
   transfer: TRANSFER_STATUS,
-  kyc: KYC_STATUS,
+  request: REQUEST_STATUS,
+  requestShort: REQUEST_STATUS_SHORT,
+  // un dossier validé dont la pièce a expiré est à refaire
+  kyc: { ...KYC_STATUS, EXPIRED: 'Pièce expirée' },
   proof: PROOF_STATUS,
   agency: AGENCY_STATUS,
   uvRequest: UV_REQUEST_STATUS,
