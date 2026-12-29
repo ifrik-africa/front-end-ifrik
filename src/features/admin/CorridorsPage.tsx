@@ -51,7 +51,7 @@ function CorridorRow({ corridor }: { corridor: Corridor }) {
         }
         sub={`${corridor.originCountry} → ${corridor.destinationCountry}`}
       />
-      <td>
+      <td data-label="Frais">
         <div className={error ? 'field field--sm is-invalid' : 'field field--sm'}>
           <SuffixInput
             suffix="%"
@@ -63,7 +63,7 @@ function CorridorRow({ corridor }: { corridor: Corridor }) {
           {error && <FieldError>{error}</FieldError>}
         </div>
       </td>
-      <td>
+      <td data-label="Statut">
         <Switch label={active ? 'Actif' : 'Inactif'} checked={active} onChange={(e) => setActive(e.target.checked)} />
       </td>
       <td>

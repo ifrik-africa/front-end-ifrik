@@ -18,7 +18,7 @@ import { Switch } from '../../components/forms/Switch'
 import { Row, Table, WhoCell } from '../../components/data/Table'
 import { useToast } from '../../components/feedback/useToast'
 import { Page } from '../../layout/Page'
-import { formatDate } from '../../utils/format'
+import { formatDate, searchText } from '../../utils/format'
 import { ROLE } from '../../utils/labels'
 import { useListParams } from '../../utils/useListParams'
 import { CreateOperatorDialog } from './CreateOperatorDialog'
@@ -57,7 +57,7 @@ export function UsersPage() {
   const role = list.get('role') as Role | ''
   const { data, error, isLoading } = useUsers({
     role: role || undefined,
-    q: list.get('q') || undefined,
+    q: searchText(list.get('q')) || undefined,
     page: list.page,
     size: 20,
     sort: [list.sort],
@@ -120,12 +120,12 @@ export function UsersPage() {
               {data.items.map((u) => (
                 <Row key={u.id}>
                   <WhoCell main={u.displayName} />
-                  <WhoCell main={u.email} sub={u.phone} />
-                  <td>
+                  <WhoCell label="Contact" main={u.email ?? u.phone} sub={u.email ? u.phone : 'Créé au guichet'} />
+                  <td data-label="Rôle">
                     <span className="chip">{ROLE[u.role]}</span>
                   </td>
-                  <td>{formatDate(u.createdAt)}</td>
-                  <td>
+                  <td data-label="Créé le">{formatDate(u.createdAt)}</td>
+                  <td className="corner">
                     <EnabledSwitch user={u} self={u.id === session?.user.id} />
                   </td>
                 </Row>

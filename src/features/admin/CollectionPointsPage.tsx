@@ -78,20 +78,20 @@ export function CollectionPointsPage() {
               .map((p) => (
                 <Row key={p.id}>
                   <WhoCell main={p.label} sub={`Ordre ${p.displayOrder}`} />
-                  <td>{CHANNEL[p.channel]}</td>
-                  <td>
+                  <td data-label="Canal">{CHANNEL[p.channel]}</td>
+                  <td data-label="Coordonnées">
                     {Object.entries(p.details).map(([k, v]) => (
                       <span key={k} className="sub">
                         {DETAIL_FIELD[k] ?? k} : {String(v)}
                       </span>
                     ))}
                   </td>
-                  <td>
+                  <td data-label="Disponibilité">
                     <span className="chip" data-availability={p.availability}>
                       {AVAILABILITY[p.availability]}
                     </span>
                   </td>
-                  <td>
+                  <td className="corner">
                     <Button size="sm" variant="ghost" onClick={() => setEditing(p)}>
                       Modifier
                     </Button>

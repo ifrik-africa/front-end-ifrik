@@ -35,7 +35,7 @@ function OptionRow({ option }: { option: PayoutMethodOption }) {
   return (
     <Row>
       <WhoCell main={PAYOUT_METHOD[option.method]} sub={countryName(option.country)} />
-      <td>
+      <td data-label="Détail">
         {option.method === 'MOBILE_MONEY' && option.operators.length > 0
           ? option.operators.map((o) => (
               <span key={o.code} className="sub">
@@ -46,7 +46,7 @@ function OptionRow({ option }: { option: PayoutMethodOption }) {
             ? <span className="sub">{option.payoutPoints.filter((p) => p.active).length} point(s) de retrait</span>
             : <span className="sub">—</span>}
       </td>
-      <td>
+      <td data-label="Disponibilité">
         <div className="field field--sm">
           <Select aria-label="Disponibilité" value={availability} onChange={(e) => setAvailability(e.target.value as Availability)}>
             <option value="AVAILABLE">Disponible</option>
@@ -73,7 +73,7 @@ export function PayoutOptionsPage() {
   const { data, error, isLoading } = usePayoutOptions()
   return (
     <Page>
-      <PageHead title="Modes de réception" meta="Un mode « à venir » reste visible du client mais ne peut pas être choisi." />
+      <PageHead title="Modes de réception" meta="Un mode «&nbsp;à venir&nbsp;» reste visible du client mais ne peut pas être choisi." />
       <Sheet title="Par pays d'arrivée">
         {error && (
           <div className="sheet__body">
