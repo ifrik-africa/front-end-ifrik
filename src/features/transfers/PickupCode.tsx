@@ -3,9 +3,14 @@ import { CopyButton } from '../../components/actions/CopyButton'
 import { Sheet, SheetBody } from '../../components/overlays/Sheet'
 import './deposit/DepositInstructions.css'
 
-export function PickupCode({ code }: { code: string }) {
+interface PickupCodeProps {
+  code: string
+  hint?: string
+}
+
+export function PickupCode({ code, hint = 'À donner au bénéficiaire, et à lui seul' }: PickupCodeProps) {
   return (
-    <Sheet title="Code de retrait" hint="À donner au bénéficiaire, et à lui seul" aside={<CopyButton value={code} label="Copier" />}>
+    <Sheet title="Code de retrait" hint={hint} aside={<CopyButton value={code} label="Copier" />}>
       <SheetBody>
         <div className="amount-due">
           <span>Code à présenter au guichet</span>

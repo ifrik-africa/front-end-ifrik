@@ -156,6 +156,7 @@ export function TransferPage() {
               items={[
                 { role: 'Reçoit', name: t.beneficiary.fullName, lines: [t.beneficiary.phone, countryName(t.beneficiary.country)] },
                 { role: 'Réception', name: payoutLines(t.beneficiary)[0], lines: payoutLines(t.beneficiary).slice(1) },
+                ...(t.purpose ? [{ role: 'Motif', name: t.purpose }] : []),
               ]}
             />
           </Sheet>
