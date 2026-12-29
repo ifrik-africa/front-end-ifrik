@@ -85,9 +85,9 @@ export function MerchantsPage() {
               {data.items.map((m) => (
                 <Row key={m.id}>
                   <td className="mono">{m.code}</td>
-                  <WhoCell main={m.name} />
-                  <td>{countryLabel(m.country)}</td>
-                  <td>
+                  <WhoCell label="Marchand" main={m.name} />
+                  <td data-label="Pays">{countryLabel(m.country)}</td>
+                  <td className="corner">
                     {admin ? (
                       <ActiveSwitch key={m.version} merchant={m} />
                     ) : (

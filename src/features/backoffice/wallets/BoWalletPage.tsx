@@ -93,7 +93,7 @@ export function BoWalletPage() {
       <CounterLine
         label="Portefeuille"
         counters={[
-          { label: 'Solde', value: formatAmount(wallet.balanceXaf), unit: 'XAF' },
+          { label: 'Solde', value: formatAmount(wallet.balanceXaf), unit: 'FCFA' },
           { label: 'Portefeuille', value: WALLET_STATUS[wallet.status], warn: suspended },
           { label: 'Code PIN', value: PIN_STATUS[wallet.pinStatus], warn: wallet.pinStatus === 'BLOCKED' },
         ]}
