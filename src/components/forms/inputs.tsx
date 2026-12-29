@@ -15,8 +15,8 @@ export function Select({ children, ...rest }: SelectHTMLAttributes<HTMLSelectEle
   )
 }
 
-/** montant en XAF (chiffres, espaces de milliers à l'affichage) */
-export function AmountInput({ unit = 'XAF', ...rest }: InputProps & { unit?: string }) {
+/** montant en FCFA (chiffres, espaces de milliers à l'affichage) */
+export function AmountInput({ unit = 'FCFA', ...rest }: InputProps & { unit?: string }) {
   return (
     <div className="input-suffix input-amount">
       <input inputMode="numeric" autoComplete="off" {...rest} />

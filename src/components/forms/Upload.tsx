@@ -1,7 +1,9 @@
-// Envoi de fichiers (CNI recto / verso, justificatif de dépôt) : JPEG, PNG ou PDF
+// Envoi de fichiers (CNI recto / verso, justificatif de dépôt) : JPEG, PNG ou PDF, photos allégées avant l'envoi
 import { useState, type CSSProperties, type DragEvent, type ReactNode } from 'react'
 import { formatSize } from '../../utils/format'
+import { lightenPhoto, MAX_FILE_BYTES } from '../../utils/photo'
 import { Icon } from '../brand/Icon'
+import { FieldError } from './Field'
 import './Upload.css'
 
 export const ACCEPTED_TYPES = 'image/jpeg,image/png,application/pdf'
@@ -17,40 +19,54 @@ interface FileDropProps {
 
 export function FileDrop({ label, help = 'JPEG, PNG ou PDF', invalid, disabled, onFile, describedBy }: FileDropProps) {
   const [over, setOver] = useState(false)
+  const [preparing, setPreparing] = useState(false)
+  const [tooHeavy, setTooHeavy] = useState(false)
+  const locked = disabled || preparing
+
+  async function take(file: File | undefined) {
+    if (!file || locked) return
+    setTooHeavy(false)
+    setPreparing(true)
+    const light = await lightenPhoto(file)
+    setPreparing(false)
+    if (light.size > MAX_FILE_BYTES) setTooHeavy(true)
+    else onFile(light)
+  }
 
   function drop(e: DragEvent) {
     e.preventDefault()
     setOver(false)
-    const file = e.dataTransfer.files[0]
-    if (file && !disabled) onFile(file)
+    void take(e.dataTransfer.files[0])
   }
 
   return (
-    <label
-      className={['upload', over && 'is-dragover', invalid && 'is-invalid'].filter(Boolean).join(' ')}
-      onDragOver={(e) => {
-        e.preventDefault()
-        setOver(true)
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={drop}
-    >
-      <input
-        type="file"
-        accept={ACCEPTED_TYPES}
-        disabled={disabled}
-        aria-describedby={describedBy}
-        aria-invalid={invalid || undefined}
-        onChange={(e) => {
-          const file = e.target.files?.[0]
-          if (file) onFile(file)
-          e.target.value = ''
+    <>
+      <label
+        className={['upload', over && 'is-dragover', (invalid || tooHeavy) && 'is-invalid'].filter(Boolean).join(' ')}
+        onDragOver={(e) => {
+          e.preventDefault()
+          setOver(true)
         }}
-      />
-      <Icon name="upload" />
-      <strong>{label}</strong>
-      <span>{help}</span>
-    </label>
+        onDragLeave={() => setOver(false)}
+        onDrop={drop}
+      >
+        <input
+          type="file"
+          accept={ACCEPTED_TYPES}
+          disabled={locked}
+          aria-describedby={describedBy}
+          aria-invalid={invalid || tooHeavy || undefined}
+          onChange={(e) => {
+            void take(e.target.files?.[0])
+            e.target.value = ''
+          }}
+        />
+        <Icon name="upload" />
+        <strong>{preparing ? 'Préparation de la photo…' : label}</strong>
+        <span>{help}</span>
+      </label>
+      {tooHeavy && <FieldError>Fichier trop lourd : {formatSize(MAX_FILE_BYTES)} au maximum.</FieldError>}
+    </>
   )
 }
 
