@@ -29,7 +29,7 @@ export function TransferRegister({ items, sort, onSort, queue }: TransferRegiste
           </SortHeader>
           <th>Expéditeur → bénéficiaire</th>
           <SortHeader field="totalXaf" sort={sort} onSort={onSort} className="amt">
-            Total XAF
+            Total FCFA
           </SortHeader>
           <SortHeader field="status" sort={sort} onSort={onSort}>
             Statut

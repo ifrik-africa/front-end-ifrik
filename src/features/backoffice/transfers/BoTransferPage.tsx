@@ -4,6 +4,7 @@ import { useParams } from 'react-router'
 import { useAddComment, useBoTransfer, type StaffTransferAction } from '../../../api/boTransfers'
 import { errorMessage, fieldErrors } from '../../../api/errors'
 import { useCountryName } from '../../../api/referentials'
+import { KeyValues } from '../../../components/data/KeyValues'
 import { AmountSummary } from '../../../components/transfer/AmountSummary'
 import { ButtonLink } from '../../../components/actions/Button'
 import { CustodyActions, CustodyChain } from '../../../components/transfer/CustodyChain'
@@ -17,8 +18,8 @@ import { SkeletonBlock } from '../../../components/feedback/Skeleton'
 import { StatusPill } from '../../../components/status/Status'
 import { useToast } from '../../../components/feedback/useToast'
 import { Column, Grid, Page, Side } from '../../../layout/Page'
-import { formatDateTime } from '../../../utils/format'
-import { actorLabel, timelineLabel } from '../../../utils/labels'
+import { formatDateTime, formatXaf } from '../../../utils/format'
+import { actorLabel, TRANSFER_CHANNEL, timelineLabel } from '../../../utils/labels'
 import { custodySteps, STEP_OF_ACTION, type StepKey } from '../../transfers/shared/custody'
 import { payoutLines } from '../../transfers/shared/payout'
 import { ProofList } from './ProofList'
@@ -100,9 +101,12 @@ export function BoTransferPage() {
             )}
           </Sheet>
 
-          <Sheet title="Justificatifs de dépôt">
-            <ProofList proofs={t.depositProofs} />
-          </Sheet>
+          {/* espèces comptées au guichet : aucun justificatif n'est attendu */}
+          {(t.depositProofs.length > 0 || (t.channel === 'ONLINE' && t.receivedXaf === null)) && (
+            <Sheet title="Justificatifs de dépôt">
+              <ProofList proofs={t.depositProofs} />
+            </Sheet>
+          )}
         </Column>
 
         <Side kind="detail">
@@ -114,6 +118,16 @@ export function BoTransferPage() {
               totalXaf={t.totalXaf}
               indicative={t.feesIndicative}
               compact
+            />
+          </Sheet>
+
+          <Sheet title="Demande">
+            <KeyValues
+              items={[
+                { label: 'Saisie', value: TRANSFER_CHANNEL[t.channel] },
+                { label: 'Motif', value: t.purpose ?? '—' },
+                ...(t.receivedXaf !== null ? [{ label: 'Espèces comptées', value: formatXaf(t.receivedXaf) }] : []),
+              ]}
             />
           </Sheet>
 

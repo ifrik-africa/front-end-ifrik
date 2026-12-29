@@ -9,6 +9,7 @@ import { Pager } from '../../../components/navigation/Pager'
 import { Sheet } from '../../../components/overlays/Sheet'
 import { SkeletonBlock } from '../../../components/feedback/Skeleton'
 import { Page } from '../../../layout/Page'
+import { searchText } from '../../../utils/format'
 import { useListParams } from '../../../utils/useListParams'
 import { TransferFilters } from './TransferFilters'
 import { TransferRegister } from './TransferRegister'
@@ -22,7 +23,7 @@ export function BoTransfersPage() {
     page: list.page,
     size: SIZE,
     sort: [list.sort],
-    q: list.get('q') || undefined,
+    q: searchText(list.get('q')) || undefined,
     status: status ? [status] : undefined,
     originCountry: list.get('originCountry') || undefined,
     from: list.get('from') || undefined,

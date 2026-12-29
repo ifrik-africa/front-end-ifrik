@@ -38,12 +38,12 @@ const ACTIONS: Record<StaffTransferAction, ActionDef> = {
     done: 'Justificatif refusé.',
   },
   START_PROCESSING: {
-    label: 'Mettre en paiement',
+    label: 'Autoriser le décaissement',
     variant: 'primary',
     reason: false,
-    title: 'Mettre en paiement',
-    description: (t) => `Le paiement de ${formatXaf(t.amountXaf)} au bénéficiaire démarre.`,
-    done: 'Transfert mis en paiement.',
+    title: 'Autoriser le décaissement',
+    description: (t) => `${t.beneficiary.fullName} pourra recevoir ${formatXaf(t.amountXaf)}. Aucun paiement n'est possible avant.`,
+    done: 'Décaissement autorisé.',
   },
   MARK_PAID: {
     label: 'Marquer payé',
