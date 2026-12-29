@@ -5,7 +5,7 @@
 .auth__brand p { max-width: 40ch; font-size: 14.5px; color: rgba(241, 230, 213, .75); }
 .auth__brand .auth__tagline { max-width: 22ch; margin-bottom: 12px; font-size: 28px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; color: #fff; }
 .auth__symbol { position: absolute; right: -40px; bottom: -40px; width: 260px; color: var(--ifk-brown-3); opacity: .5; pointer-events: none; }
-.auth__panel { display: grid; place-items: center; padding: 40px 24px; }
+.auth__panel { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 40px 24px; }
 .auth__card { display: flex; flex-direction: column; gap: 18px; width: min(420px, 100%); }
 .auth__card h1 { font-size: 28px; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
 .auth__card > p { font-size: 14.5px; color: var(--ifk-ink-2); }

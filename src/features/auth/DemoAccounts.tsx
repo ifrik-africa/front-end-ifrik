@@ -1,5 +1,6 @@
 // Comptes de démonstration du backend (mots de passe et code PIN définis dans son .env)
 import { Sheet } from '../../components/overlays/Sheet'
+import './DemoAccounts.css'
 
 const ACCOUNTS = [
   { login: 'jean.m@demo.ifrik.test', label: 'Client, identité validée, portefeuille' },
@@ -27,7 +28,7 @@ export function DemoAccounts({ pending, onPick }: DemoAccountsProps) {
           <li key={a.login}>
             <button
               type="button"
-              className="th-sort"
+              className="demo-login"
               disabled={pending !== null}
               aria-busy={pending === a.login || undefined}
               onClick={() => onPick(a.login)}

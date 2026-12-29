@@ -1,0 +1,8 @@
+/* Comptes de démonstration : chaque adresse ouvre la connexion avec ce compte */
+.demo-login { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.demo-login:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.demo-login:disabled { cursor: default; opacity: .6; }
+
+@media (max-width: 420px) {
+  .demo-login strong { font-size: 13px; }
+}
