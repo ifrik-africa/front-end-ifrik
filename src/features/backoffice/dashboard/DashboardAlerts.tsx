@@ -1,4 +1,4 @@
-// Alertes calculées : retards de vérification, dépôts à compléter, remboursements
+// Alertes calculées : décaissements à autoriser, retards de vérification, dépôts à compléter
 import type { Dashboard } from '../../../api/types'
 import { AlertList, type AlertItem } from '../../../components/feedback/AlertList'
 import { Empty } from '../../../components/feedback/Empty'
@@ -7,6 +7,18 @@ import { ageInHours } from '../../../utils/format'
 
 export function DashboardAlerts({ dashboard, now }: { dashboard: Dashboard; now: number }) {
   const items: AlertItem[] = []
+
+  const toAuthorize = dashboard.transfersByStatus.DEPOSIT_CONFIRMED ?? 0
+  if (toAuthorize > 0) {
+    items.push({
+      key: 'authorize',
+      tone: 'amber',
+      icon: 'cash',
+      title: `${toAuthorize} décaissement(s) à autoriser`,
+      text: 'Dépôt confirmé : le bénéficiaire attend votre autorisation.',
+      to: '/bo/transferts?status=DEPOSIT_CONFIRMED',
+    })
+  }
 
   const lateDeposits = dashboard.depositsToVerify.oldest.filter((d) => ageInHours(d.proofSubmittedAt, now) > 24)
   if (lateDeposits.length > 0) {

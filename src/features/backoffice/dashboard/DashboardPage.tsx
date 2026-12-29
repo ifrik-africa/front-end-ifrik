@@ -63,7 +63,7 @@ export function DashboardPage() {
                 warn: overdueDeposits > 0,
                 note: overdueDeposits > 0 ? `${overdueDeposits} en retard (+24 h)` : 'Aucun retard',
               },
-              { label: 'À mettre en paiement', value: t('DEPOSIT_CONFIRMED'), unit: 'transferts' },
+              { label: 'Décaissements à autoriser', value: t('DEPOSIT_CONFIRMED'), unit: 'transferts' },
               { label: 'En traitement', value: t('PROCESSING'), unit: 'transferts' },
               {
                 label: 'Dossiers KYC à examiner',

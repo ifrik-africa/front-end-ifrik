@@ -43,13 +43,13 @@ export function KycQueue({ queue, now }: { queue: QueueOf<KycQueueEntry>; now: n
             return (
               <Row key={k.kycFileId} to={to} overdue={ageInHours(k.submittedAt, now) > 48}>
                 <WhoCell main={k.clientName ?? 'Client'} />
-                <td>
+                <td data-label="Soumis le">
                   <span className="sub">{formatDateTime(k.submittedAt)}</span>
                 </td>
-                <td>
+                <td data-label="Attente">
                   <span className="sub">{formatAge(k.submittedAt, now)}</span>
                 </td>
-                <td>
+                <td className="corner">
                   <Link className="btn btn--icon btn--sm" to={to} aria-label={`Examiner le dossier de ${k.clientName ?? 'ce client'}`}>
                     <Icon name="chevronRight" />
                   </Link>

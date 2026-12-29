@@ -32,7 +32,7 @@ export function DepositQueue({ queue, now }: { queue: QueueOf<DepositQueueEntry>
             <>
               <th>Référence</th>
               <th>Expéditeur</th>
-              <th className="amt">Total XAF</th>
+              <th className="amt">Total FCFA</th>
               <th>Attente</th>
               <th>Envoyé</th>
               <th>
