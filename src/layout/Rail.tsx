@@ -26,6 +26,8 @@ interface RailProps {
   onNavigate: () => void
   depositsToVerify?: number
   kycToReview?: number
+  /** super partenaire habilité à décider des dossiers KYC de ses agents */
+  kycApproval?: boolean
   /** demandes d'UV en attente de décision */
   uvRequests?: number
 }
@@ -39,13 +41,16 @@ function agencyItems(base: string): NavItem[] {
   ]
 }
 
-function groups(role: Role, deposits?: number, kyc?: number, requests?: number): NavGroup[] {
+function groups({ role, depositsToVerify, kycToReview, kycApproval, uvRequests }: RailProps): NavGroup[] {
   if (role === 'AGENT') {
     return [
       {
         title: 'Guichet',
         items: [
           { to: '/guichet', label: 'Accueil', icon: 'dashboard', end: true },
+          { to: '/guichet/nouvelle-demande', label: 'Nouvelle demande', icon: 'plus' },
+          { to: '/guichet/demandes', label: 'Demandes de transfert', icon: 'list' },
+          { to: '/guichet/clients', label: 'Clients', icon: 'users' },
           { to: '/guichet/transferts', label: 'Transferts en espèces', icon: 'transfer' },
           { to: '/guichet/portefeuilles', label: 'Portefeuilles clients', icon: 'wallet' },
         ],
@@ -60,7 +65,10 @@ function groups(role: Role, deposits?: number, kyc?: number, requests?: number):
         title: 'Mon réseau',
         items: [
           { to: '/partenaire/agents', label: 'Agents', icon: 'network' },
-          { to: '/partenaire/demandes', label: "Demandes d'UV", icon: 'payout', count: requests },
+          { to: '/partenaire/demandes', label: "Demandes d'UV", icon: 'payout', count: uvRequests },
+          ...(kycApproval
+            ? [{ to: '/partenaire/kyc', label: 'Dossiers KYC', icon: 'userCheck' as const, count: kycToReview }]
+            : []),
         ],
       },
       { title: 'Mon agence', items: agencyItems('/partenaire') },
@@ -71,9 +79,9 @@ function groups(role: Role, deposits?: number, kyc?: number, requests?: number):
     {
       title: 'Traitement',
       items: [
-        { to: '/bo/depots', label: 'Dépôts à vérifier', icon: 'cash', count: deposits },
+        { to: '/bo/depots', label: 'Dépôts à vérifier', icon: 'cash', count: depositsToVerify },
         { to: '/bo/transferts', label: 'Transferts', icon: 'transfer' },
-        { to: '/bo/kyc', label: 'Dossiers KYC', icon: 'userCheck', count: kyc },
+        { to: '/bo/kyc', label: 'Dossiers KYC', icon: 'userCheck', count: kycToReview },
         { to: '/bo/clients', label: 'Clients', icon: 'users' },
       ],
     },
@@ -81,7 +89,7 @@ function groups(role: Role, deposits?: number, kyc?: number, requests?: number):
       title: 'Réseau',
       items: [
         { to: '/bo/reseau', label: 'Agences et UV', icon: 'network' },
-        { to: '/bo/demandes-uv', label: "Demandes d'UV", icon: 'payout', count: requests },
+        { to: '/bo/demandes-uv', label: "Demandes d'UV", icon: 'payout', count: uvRequests },
         { to: '/bo/marchands', label: 'Marchands', icon: 'cash' },
         { to: '/bo/bareme', label: 'Barème des opérations', icon: 'percent' },
       ],
@@ -102,7 +110,8 @@ function groups(role: Role, deposits?: number, kyc?: number, requests?: number):
   return list
 }
 
-export function Rail({ role, open, onNavigate, depositsToVerify, kycToReview, uvRequests }: RailProps) {
+export function Rail(props: RailProps) {
+  const { role, open, onNavigate } = props
   return (
     <nav className={open ? 'rail is-open' : 'rail'} aria-label="Navigation principale" id="rail">
       <div className="rail__brand">
@@ -110,7 +119,7 @@ export function Rail({ role, open, onNavigate, depositsToVerify, kycToReview, uv
         <span className="rail__product">{PRODUCT[role] ?? 'Back-office'}</span>
       </div>
       <div className="rail__nav">
-        {groups(role, depositsToVerify, kycToReview, uvRequests).map((g) => (
+        {groups(props).map((g) => (
           <Fragment key={g.title}>
             <span className="rail__group">{g.title}</span>
             {g.items.map((i) => (

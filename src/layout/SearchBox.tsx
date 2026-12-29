@@ -1,16 +1,10 @@
 // Recherche rapide d'un transfert (référence, nom, téléphone) ; touche « / » pour y aller
-// to / param : page de résultats et paramètre d'adresse (back-office par défaut, guichet : référence seule)
+// to : page de résultats (back-office par défaut, demandes de l'agence au guichet)
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { Icon } from '../components/brand/Icon'
 
-interface SearchBoxProps {
-  to?: string
-  param?: string
-  placeholder?: string
-}
-
-export function SearchBox({ to = '/bo/transferts', param = 'q', placeholder = 'Référence, nom ou téléphone' }: SearchBoxProps) {
+export function SearchBox({ to = '/bo/transferts' }: { to?: string }) {
   const [q, setQ] = useState('')
   const navigate = useNavigate()
   const input = useRef<HTMLInputElement>(null)
@@ -30,7 +24,7 @@ export function SearchBox({ to = '/bo/transferts', param = 'q', placeholder = 'R
   function submit(e: FormEvent) {
     e.preventDefault()
     const value = q.trim()
-    if (value) navigate(`${to}?${param}=${encodeURIComponent(value)}`)
+    if (value) navigate(`${to}?q=${encodeURIComponent(value)}`)
   }
 
   return (
@@ -43,7 +37,7 @@ export function SearchBox({ to = '/bo/transferts', param = 'q', placeholder = 'R
         ref={input}
         id="search-q"
         type="search"
-        placeholder={placeholder}
+        placeholder="Référence, nom ou téléphone"
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
