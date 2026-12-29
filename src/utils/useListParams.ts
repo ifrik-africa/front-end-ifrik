@@ -13,6 +13,9 @@ export interface ListParams {
   setSort: (sort: string) => void
 }
 
+// filtre ou tri : la liste change sans remonter l'écran ni ajouter d'étape au retour arrière
+const IN_PLACE = { replace: true, preventScrollReset: true }
+
 export function useListParams(defaultSort: string): ListParams {
   const [params, setParams] = useSearchParams()
 
@@ -29,7 +32,7 @@ export function useListParams(defaultSort: string): ListParams {
           next.delete('page')
           return next
         },
-        { replace: true },
+        IN_PLACE,
       ),
     [setParams],
   )
@@ -54,7 +57,7 @@ export function useListParams(defaultSort: string): ListParams {
           next.delete('page')
           return next
         },
-        { replace: true },
+        IN_PLACE,
       ),
     [setParams],
   )

@@ -1,4 +1,4 @@
-// Formatage des montants (XAF), taux, dates et tailles de fichier
+// Formatage des montants (FCFA), taux, dates et tailles de fichier
 
 const TZ = 'Africa/Douala'
 const number = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
@@ -19,9 +19,9 @@ export function signedAmount(value: number): string {
   return `${value < 0 ? '−' : '+'} ${formatAmount(Math.abs(value))}`
 }
 
-/** 1015000 → « 1 015 000 XAF » */
+/** 1015000 → « 1 015 000 FCFA » */
 export function formatXaf(value: number | null | undefined): string {
-  return value === null || value === undefined ? '—' : `${formatAmount(value)} XAF`
+  return value === null || value === undefined ? '—' : `${formatAmount(value)} FCFA`
 }
 
 /** points de base : 150 → « 1,5 % » */
@@ -103,10 +103,21 @@ export function parseAmount(raw: string): number | null {
   return digits ? Number(digits) : null
 }
 
+/** recherche : un téléphone tapé avec des espaces est ramené à sa forme enregistrée (« 66 00 11 22 » → « 66001122 ») */
+export function searchText(raw: string): string {
+  const text = raw.trim()
+  return /^\+?[\d\s.]{8,20}$/.test(text) ? text.replace(/[\s.]/g, '').replace(/^00/, '+') : text
+}
+
 /** montant en cours de saisie : chiffres seulement, groupés par milliers (« 1500000 » → « 1 500 000 ») */
 export function typedAmount(raw: string): string {
   const digits = raw.replace(/\D/g, '').slice(0, 10)
   return digits ? formatAmount(Number(digits)) : ''
+}
+
+/** numéro court d'une opération sans référence, repris à l'identique sur chaque ligne qu'elle a produite */
+export function operationNumber(operationId: string): string {
+  return `Op. ${operationId.slice(0, 8).toUpperCase()}`
 }
 
 /** numéro court d'une référence (IFK-2612-0457 → 0457) */

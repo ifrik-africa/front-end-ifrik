@@ -7,6 +7,7 @@ import {
   formatSize,
   initials,
   parseAmount,
+  searchText,
   signedAmount,
   todayIso,
   typedAmount,
@@ -15,7 +16,7 @@ import {
 const nbsp = (s: string) => s.replace(/[\u202f\u00a0]/g, ' ')
 
 describe('format', () => {
-  it('sépare les milliers des montants XAF', () => {
+  it('sépare les milliers des montants FCFA', () => {
     expect(nbsp(formatAmount(1015000))).toBe('1 015 000')
     expect(formatAmount(null)).toBe('—')
   })
@@ -43,6 +44,14 @@ describe('format', () => {
   it('lit un montant saisi avec des espaces', () => {
     expect(parseAmount('1 000 000')).toBe(1000000)
     expect(parseAmount('')).toBeNull()
+  })
+
+  it('cherche un téléphone quelle que soit la façon de le taper', () => {
+    expect(searchText('66 00 11 22')).toBe('66001122')
+    expect(searchText('+235 66.00.11.22')).toBe('+23566001122')
+    expect(searchText('00235 66 00 11 22 ')).toBe('+23566001122')
+    expect(searchText(' IFK-DEMO-0003 ')).toBe('IFK-DEMO-0003')
+    expect(searchText('Mahamat Saleh')).toBe('Mahamat Saleh')
   })
 
   it('signe les mouvements du relevé', () => {

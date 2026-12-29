@@ -1,5 +1,6 @@
 // Libellés affichés pour les valeurs de l'API (le backend renvoie des codes, le front choisit le texte)
 import type {
+  AgencyPermission,
   AgencyStatus,
   AgencyType,
   Availability,
@@ -10,6 +11,7 @@ import type {
   PinStatus,
   Role,
   TimelineEntry,
+  TransferChannel,
   TransferStatus,
   UvOperationType,
   UvRequestStatus,
@@ -32,6 +34,29 @@ export const TRANSFER_STATUS: Record<TransferStatus, string> = {
   PAID: 'Payé',
   CANCELLED: 'Annulé',
   REJECTED: 'Rejeté',
+}
+
+/** demande saisie au guichet : mêmes statuts que le transfert, avec les mots de l'agence */
+export const REQUEST_STATUS: Record<TransferStatus, string> = {
+  PENDING_DEPOSIT: 'Demande émise, non encaissée',
+  PROOF_SUBMITTED: 'Justificatif de dépôt à vérifier',
+  DEPOSIT_TO_COMPLETE: 'Dépôt à compléter',
+  DEPOSIT_CONFIRMED: "Encaissée, décaissement en attente d'autorisation",
+  PROCESSING: 'Décaissement autorisé',
+  PAID: 'Payée',
+  CANCELLED: 'Annulée',
+  REJECTED: 'Rejetée',
+}
+
+/** puces des listes : le statut complet ne tient pas sur un téléphone */
+export const REQUEST_STATUS_SHORT: Record<TransferStatus, string> = {
+  ...REQUEST_STATUS,
+  DEPOSIT_CONFIRMED: 'Encaissée, à autoriser',
+}
+
+export const TRANSFER_CHANNEL: Record<TransferChannel, string> = {
+  ONLINE: 'En ligne, par le client',
+  COUNTER: "Au guichet d'une agence",
 }
 
 export const KYC_STATUS: Record<KycState, string> = {
@@ -97,6 +122,12 @@ export const AGENCY_STATUS: Record<AgencyStatus, string> = {
   SUSPENDED: 'Suspendue',
 }
 
+/** droits donnés à une agence par l'admin IFRIK */
+export const AGENCY_PERMISSION: Record<AgencyPermission, string> = {
+  KYC_APPROVAL: 'Décider des dossiers KYC de ses agents',
+  CASH_COLLECTION: "Confirmer l'encaissement des transferts",
+}
+
 export const UV_REQUEST_STATUS: Record<UvRequestStatus, string> = {
   PENDING: 'En attente',
   APPROVED: 'Acceptée',
@@ -146,6 +177,12 @@ export const CONSENT: Record<string, string> = {
   TERMS_OF_SERVICE: "J'accepte les conditions d'utilisation du service IFRIK.",
 }
 
+/** mêmes consentements, recueillis par l'agent auprès du client présent au guichet */
+export const CONSENT_AT_DESK: Record<string, string> = {
+  DATA_PROCESSING: 'Le client accepte le traitement de ses données personnelles pour la vérification de son identité.',
+  TERMS_OF_SERVICE: "Le client accepte les conditions d'utilisation du service IFRIK.",
+}
+
 /** libellé d'une entrée de la chronologie d'un transfert */
 export function timelineLabel(e: TimelineEntry): string {
   switch (e.type) {
@@ -159,6 +196,8 @@ export function timelineLabel(e: TimelineEntry): string {
       return 'Justificatif refusé'
     case 'NOTE':
       return 'Note interne'
+    case 'FORM_PRINTED':
+      return 'Demande imprimée'
     case 'STATUS_CHANGED':
       return e.toStatus ? TRANSFER_STATUS[e.toStatus] : 'Changement de statut'
   }
