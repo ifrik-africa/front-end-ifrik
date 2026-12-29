@@ -1,7 +1,7 @@
 // Mon portefeuille : solde, alertes (suspension, code PIN), retraits à confirmer, relevé
 import { useState } from 'react'
 import { errorMessage } from '../../api/errors'
-import { useMe } from '../../api/me'
+import { useIdentityState } from '../../api/kyc'
 import { useWallet, useWalletOperations } from '../../api/wallet'
 import { Button, ButtonLink } from '../../components/actions/Button'
 import { CounterLine } from '../../components/data/CounterLine'
@@ -20,7 +20,7 @@ import { WithdrawalsToConfirm } from './WithdrawalsToConfirm'
 
 export function WalletPage() {
   const { data: wallet, error, isLoading } = useWallet()
-  const { data: me } = useMe()
+  const identity = useIdentityState()
   const [page, setPage] = useState(0)
   const [pinDialog, setPinDialog] = useState(false)
   const operations = useWalletOperations(page)
@@ -46,7 +46,7 @@ export function WalletPage() {
     return (
       <Page narrow>
         <PageHead title="Mon portefeuille" meta="Votre argent chez IFRIK, disponible chez nos agents et sur votre téléphone." />
-        {me && me.kycStatus !== 'VALIDATED' ? <KycBanner status={me.kycStatus} /> : <OpenWallet />}
+        {identity === 'VALIDATED' ? <OpenWallet /> : <KycBanner status={identity} />}
       </Page>
     )
   }
@@ -99,7 +99,7 @@ export function WalletPage() {
       <CounterLine
         label="Mon portefeuille"
         counters={[
-          { label: 'Solde disponible', value: formatAmount(wallet.balanceXaf), unit: 'XAF' },
+          { label: 'Solde disponible', value: formatAmount(wallet.balanceXaf), unit: 'FCFA' },
           { label: 'Portefeuille', value: WALLET_STATUS[wallet.status], warn: wallet.status !== 'ACTIVE' },
           { label: 'Code PIN', value: PIN_STATUS[wallet.pinStatus], warn: wallet.pinStatus === 'BLOCKED' },
         ]}
