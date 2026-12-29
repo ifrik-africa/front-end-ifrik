@@ -47,9 +47,12 @@ const STEPS: StepDef[] = [
   {
     key: 'processing',
     reached: 'PROCESSING',
-    stamp: 'En paiement',
-    title: { client: 'Paiement en cours', staff: 'Mise en paiement' },
-    text: { client: 'Les fonds sont envoyés au bénéficiaire.', staff: 'Envoi des fonds au bénéficiaire.' },
+    stamp: 'Autorisé',
+    title: { client: 'Paiement en cours', staff: 'Autorisation du décaissement' },
+    text: {
+      client: 'Les fonds sont envoyés au bénéficiaire.',
+      staff: 'Aucune agence ne peut payer le bénéficiaire avant cette autorisation.',
+    },
   },
   {
     key: 'paid',
@@ -59,6 +62,13 @@ const STEPS: StepDef[] = [
     text: { client: 'Le bénéficiaire a reçu les fonds.', staff: 'Paiement effectué au bénéficiaire.' },
   },
 ]
+
+/** demande saisie au guichet : espèces comptées par l'agence, sans justificatif à contrôler */
+const COUNTER_TEXT: Partial<Record<StepKey, string>> = {
+  created: "Montant, motif et bénéficiaire saisis par l'agence.",
+  proof: 'Le client remet le total en espèces au guichet.',
+  deposit: "L'agence de collecte confirme le montant reçu.",
+}
 
 const CURRENT: Partial<Record<TransferStatus, number>> = {
   PENDING_DEPOSIT: 1,
@@ -95,7 +105,8 @@ export function custodySteps(t: TransferView, audience: Audience, landing?: Step
   const current = stopped ? stoppedAt(t) : (CURRENT[t.status] ?? 0)
 
   return STEPS.map((def, i) => {
-    const base = { key: def.key, title: def.title[audience], text: def.text[audience] }
+    const counterText = audience === 'staff' && t.channel === 'COUNTER' ? COUNTER_TEXT[def.key] : undefined
+    const base = { key: def.key, title: def.title[audience], text: counterText ?? def.text[audience] }
 
     if (i < current || (i === current && current === STEPS.length)) {
       const entry = reachedEntry(t, def)
