@@ -3,7 +3,7 @@ import type { KycState } from '../../api/types'
 import { ButtonLink } from '../../components/actions/Button'
 import { Notice } from '../../components/feedback/Notice'
 
-export function KycBanner({ status }: { status: KycState | null }) {
+export function KycBanner({ status }: { status: KycState | 'EXPIRED' | undefined }) {
   switch (status) {
     case 'NOT_SUBMITTED':
     case 'DRAFT':
@@ -38,6 +38,20 @@ export function KycBanner({ status }: { status: KycState | null }) {
           }
         >
           Consultez le motif indiqué par IFRIK et corrigez votre dossier.
+        </Notice>
+      )
+    case 'EXPIRED':
+      return (
+        <Notice
+          tone="amber"
+          title="Votre pièce d'identité a expiré"
+          actions={
+            <ButtonLink to="/kyc" variant="primary" size="sm">
+              Mettre à jour
+            </ButtonLink>
+          }
+        >
+          Enregistrez votre nouvelle carte pour continuer à envoyer de l'argent.
         </Notice>
       )
     case 'REJECTED':

@@ -1,5 +1,6 @@
 // Accueil du client : état de son identité, transferts récents, accès à l'envoi
 import { errorMessage } from '../../api/errors'
+import { useIdentityState } from '../../api/kyc'
 import { useMe } from '../../api/me'
 import { useMyTransfers } from '../../api/transfers'
 import { ButtonLink } from '../../components/actions/Button'
@@ -14,6 +15,7 @@ import { KycBanner } from './KycBanner'
 
 export function HomePage() {
   const { data: me } = useMe()
+  const identity = useIdentityState()
   const recent = useMyTransfers({ page: 0, size: 5, sort: ['createdAt,desc'] })
   const firstName = me?.displayName.split(' ')[0]
 
@@ -23,7 +25,7 @@ export function HomePage() {
         title={firstName ? `Bonjour ${firstName}` : 'Bonjour'}
         meta="Envoyez de l'argent entre le Tchad et le Cameroun."
         actions={
-          me?.kycStatus === 'VALIDATED' && (
+          identity === 'VALIDATED' && (
             <ButtonLink to="/envoyer" variant="gold" icon="plus">
               Envoyer de l'argent
             </ButtonLink>
@@ -31,7 +33,7 @@ export function HomePage() {
         }
       />
 
-      {me && <KycBanner status={me.kycStatus} />}
+      <KycBanner status={identity} />
 
       <Sheet
         title="Transferts récents"
