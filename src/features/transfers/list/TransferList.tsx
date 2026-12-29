@@ -12,9 +12,10 @@ export function TransferList({ items }: { items: TransferSummary[] }) {
         <li key={t.id}>
           <Link to={`/transferts/${t.id}`}>
             <span className="tlist__ref">
-              {t.reference} · {formatDate(t.createdAt)}
+              <span>{t.reference}</span>
+              <span>{formatDate(t.createdAt)}</span>
             </span>
-            <span className="tlist__amt">{formatAmount(t.amountXaf)} XAF</span>
+            <span className="tlist__amt">{formatAmount(t.amountXaf)} FCFA</span>
             <span className="tlist__who">
               {t.beneficiaryFullName} · {t.originCountry} → {t.destinationCountry}
             </span>
