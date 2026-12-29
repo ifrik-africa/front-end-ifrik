@@ -42,10 +42,15 @@ export function UvRequestsTable({ data, showAgency, onDecide, onPage, empty = 'A
         {data.items.map((r) => (
           <Row key={r.id}>
             <NumCell main={formatDate(r.createdAt)} sub={formatTime(r.createdAt)} />
-            {showAgency && <WhoCell main={r.agencyName} sub={r.agencyCode} />}
-            <td className="amt">{formatAmount(r.amountXaf)}</td>
-            <td className="mono">{r.paymentReference ?? '—'}</td>
+            {showAgency && <WhoCell label="Agence" main={r.agencyName} sub={r.agencyCode} />}
+            <td className="amt" data-label="Montant">
+              {formatAmount(r.amountXaf)}
+            </td>
+            <td className="mono" data-label="Versement">
+              {r.paymentReference ?? '—'}
+            </td>
             <WhoCell
+              label="Statut"
               main={<StatusChip kind="uvRequest" status={r.status} />}
               sub={r.reason ?? (r.decidedAt ? `le ${formatDate(r.decidedAt)}` : undefined)}
             />

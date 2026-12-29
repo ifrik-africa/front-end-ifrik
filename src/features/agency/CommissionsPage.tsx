@@ -1,6 +1,6 @@
 // Commissions de l'agence : solde gagné sur les opérations, conversion en UV, relevé
 import { useState } from 'react'
-import { useMyAgency, useMyCommissions, usePayOutCommissions } from '../../api/agency'
+import { useMyAgency, useMyCommissions, useMyUvOperations, usePayOutCommissions } from '../../api/agency'
 import { ApiError, errorMessage } from '../../api/errors'
 import { Button } from '../../components/actions/Button'
 import { CounterLine } from '../../components/data/CounterLine'
@@ -14,6 +14,7 @@ import { Page } from '../../layout/Page'
 import { formatAmount, formatXaf } from '../../utils/format'
 import { newIdempotencyKey } from '../../utils/idempotency'
 import { AmountDialog } from './AmountDialog'
+import { commissionRule } from './commissionRule'
 
 export function CommissionsPage() {
   const { data: agency } = useMyAgency()
@@ -21,6 +22,8 @@ export function CommissionsPage() {
   const [open, setOpen] = useState(false)
   const [key, setKey] = useState(newIdempotencyKey)
   const commissions = useMyCommissions(page)
+  // la commission porte le même numéro que l'opération qui l'a produite
+  const { data: operations } = useMyUvOperations(0, 100)
   const payOut = usePayOutCommissions()
   const toast = useToast()
 
@@ -47,15 +50,16 @@ export function CommissionsPage() {
         <CounterLine
           label="Commissions"
           counters={[
-            { label: 'Commissions disponibles', value: formatAmount(balance), unit: 'XAF' },
+            { label: 'Commissions disponibles', value: formatAmount(balance), unit: 'FCFA' },
             { label: 'Solde UV', value: formatAmount(agency.uvBalanceXaf), unit: 'UV' },
           ]}
         />
       )}
 
       <Notice title="Comment ça marche">
-        Les commissions sont créditées à chaque opération. Convertissez-les en UV pour les utiliser au guichet ; pour les
-        retirer en espèces, rendez ensuite ces UV.
+        Chaque commission est un pourcentage du montant de l'opération, arrondi au franc inférieur ; elle porte la même
+        référence dans Mes UV. Convertissez vos commissions en UV pour les utiliser au guichet ; pour les retirer en
+        espèces, rendez ensuite ces UV.
       </Notice>
 
       <Sheet title="Relevé des commissions" hint="Du plus récent au plus ancien">
@@ -70,6 +74,7 @@ export function CommissionsPage() {
         {commissions.data && (
           <OperationsTable
             data={commissions.data}
+            detail={(o) => commissionRule(o, operations?.items ?? [])}
             caption="Relevé des commissions"
             onPage={setPage}
             empty="Aucune commission pour le moment"

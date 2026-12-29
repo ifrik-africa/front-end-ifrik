@@ -14,9 +14,9 @@ export function AgencyCounters({ agency, label = 'Solde de l’agence' }: { agen
           value: formatAmount(agency.uvBalanceXaf),
           unit: 'UV',
           warn: isLow(agency),
-          note: isLow(agency) ? 'Sous le seuil d’alerte' : '1 UV = 1 XAF',
+          note: isLow(agency) ? 'Sous le seuil d’alerte' : '1 UV = 1 FCFA',
         },
-        { label: 'Commissions', value: formatAmount(agency.commissionBalanceXaf), unit: 'XAF', note: 'À convertir en UV' },
+        { label: 'Commissions', value: formatAmount(agency.commissionBalanceXaf), unit: 'FCFA', note: 'À convertir en UV' },
         {
           label: 'Seuil d’alerte',
           value: agency.lowBalanceThresholdXaf > 0 ? formatAmount(agency.lowBalanceThresholdXaf) : 'Aucun',

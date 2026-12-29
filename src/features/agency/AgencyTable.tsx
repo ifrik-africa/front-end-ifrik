@@ -32,15 +32,17 @@ export function AgencyTable({ items, linkTo, showType }: AgencyTableProps) {
       {items.map((a) => (
         <Row key={a.id} to={linkTo(a)}>
           <WhoCell main={a.name} sub={a.code} />
-          {showType && <WhoCell main={AGENCY_TYPE[a.type]} sub={countryLabel(a.country)} />}
-          <td>{a.city}</td>
-          <td>{a.managerName}</td>
-          <td className="amt">
+          {showType && <WhoCell label="Type" main={AGENCY_TYPE[a.type]} sub={countryLabel(a.country)} />}
+          <td data-label="Ville">{a.city}</td>
+          <td data-label="Responsable">{a.managerName}</td>
+          <td className="amt" data-label="Solde UV">
             {formatAmount(a.uvBalanceXaf)}
             {isLow(a) && <span className="sub">sous le seuil</span>}
           </td>
-          <td className="amt">{formatAmount(a.commissionBalanceXaf)}</td>
-          <td>
+          <td className="amt" data-label="Commissions">
+            {formatAmount(a.commissionBalanceXaf)}
+          </td>
+          <td className="corner">
             <StatusChip kind="agency" status={a.status} />
           </td>
         </Row>
