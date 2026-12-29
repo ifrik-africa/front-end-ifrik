@@ -96,6 +96,7 @@ export function AgentPage() {
                 { label: 'Code', value: <span className="mono">{agent.code}</span> },
                 { label: 'Ville', value: agent.city },
                 { label: 'Adresse', value: agent.address ?? '—' },
+                { label: 'Encaissement', value: agent.permissions.includes('CASH_COLLECTION') ? 'Habilitée' : 'Non habilitée' },
                 { label: 'Créée le', value: formatDate(agent.createdAt) },
               ]}
             />

@@ -1,6 +1,7 @@
 // Tableau de bord du super partenaire : soldes, réseau d'agents, demandes d'UV en attente, agents à surveiller
 import { useState } from 'react'
 import { useMyAgency } from '../../api/agency'
+import { useKycList } from '../../api/boKyc'
 import { errorMessage } from '../../api/errors'
 import { useAgentRequests, useDecideAgentRequest, useMyAgents } from '../../api/partner'
 import { useSession } from '../../auth/useSession'
@@ -27,6 +28,8 @@ export function PartnerHomePage() {
   const decide = useDecideAgentRequest()
   const [decision, setDecision] = useState<Decision | null>(null)
   const firstName = user?.displayName.split(' ')[0]
+  const kycApproval = Boolean(agency?.permissions.includes('KYC_APPROVAL'))
+  const files = useKycList('partner', { status: ['SUBMITTED'], page: 0, size: 1 }, kycApproval).data?.totalElements ?? 0
 
   const list = agents.data ?? []
   const active = list.filter((a) => a.status === 'ACTIVE').length
@@ -74,12 +77,26 @@ export function PartnerHomePage() {
         </Notice>
       )}
 
+      {files > 0 && (
+        <Notice
+          tone="gold"
+          title={files > 1 ? `${files} dossiers KYC à approuver` : '1 dossier KYC à approuver'}
+          actions={
+            <ButtonLink to="/partenaire/kyc" variant="primary" size="sm">
+              Ouvrir les dossiers
+            </ButtonLink>
+          }
+        >
+          Vos agents ont contrôlé ces identités au guichet. Votre décision permet la première demande de transfert.
+        </Notice>
+      )}
+
       {agency && (
         <CounterLine
           label="Arrêté du réseau"
           counters={[
             { label: 'Mon solde UV', value: formatAmount(agency.uvBalanceXaf), unit: 'UV', warn: isLow(agency) },
-            { label: 'Commissions', value: formatAmount(agency.commissionBalanceXaf), unit: 'XAF' },
+            { label: 'Commissions', value: formatAmount(agency.commissionBalanceXaf), unit: 'FCFA' },
             {
               label: 'Demandes à traiter',
               value: pending.data?.totalElements ?? '—',
