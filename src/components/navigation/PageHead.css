@@ -14,4 +14,7 @@
 @media (max-width: 760px) {
   .pagehead { padding-top: 20px; }
   .pagehead h1 { font-size: 26px; }
+  /* action principale sous le titre, sur toute la largeur */
+  .pagehead__actions { width: 100%; }
+  .pagehead__actions .btn { flex: 1 1 auto; height: 48px; }
 }
