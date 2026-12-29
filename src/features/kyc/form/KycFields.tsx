@@ -4,24 +4,39 @@ import { Field } from '../../../components/forms/Field'
 import { Select } from '../../../components/forms/inputs'
 import { FormSection } from '../../../components/forms/FormSection'
 import { todayIso } from '../../../utils/format'
-import type { KycForm } from './kycForm'
+import { DESK_REQUIRED, type KycForm } from './kycForm'
 
 interface KycFieldsProps {
   form: KycForm
   set: (key: keyof KycForm, value: string) => void
   countries: Country[]
   errors: Record<string, string>
+  /** guichet : l'agent saisit pour le client, sans remplissage automatique */
+  desk?: boolean
+  /** fiche déjà créée : le téléphone identifie le client et ne change plus */
+  phoneLocked?: boolean
 }
 
-export function KycFields({ form, set, countries, errors }: KycFieldsProps) {
+export function KycFields({ form, set, countries, errors, desk, phoneLocked }: KycFieldsProps) {
   const today = todayIso()
+  const phoneHelp = phoneLocked
+    ? 'Le numéro identifie le client : il ne change pas.'
+    : desk
+      ? "Avec ou sans l'indicatif du pays."
+      : 'Format international, ex. +23566000000.'
   const text = (key: keyof KycForm, label: string, props: { type?: string; autoComplete?: string; help?: string; optional?: boolean; max?: string } = {}) => (
-    <Field label={label} help={props.help} optional={props.optional} error={errors[key]}>
+    <Field
+      label={label}
+      help={props.help}
+      optional={props.optional || (desk && !DESK_REQUIRED.includes(key))}
+      error={errors[key]}
+    >
       {(c) => (
         <input
           {...c}
           type={props.type ?? 'text'}
-          autoComplete={props.autoComplete}
+          autoComplete={desk ? 'off' : props.autoComplete}
+          readOnly={key === 'phone' && phoneLocked}
           max={props.max}
           value={form[key]}
           onChange={(e) => set(key, e.target.value)}
@@ -59,7 +74,7 @@ export function KycFields({ form, set, countries, errors }: KycFieldsProps) {
 
       <FormSection n={2} title="Coordonnées">
         <div className="row2">
-          {text('phone', 'Téléphone', { type: 'tel', autoComplete: 'tel', help: 'Format international, ex. +23566000000.' })}
+          {text('phone', 'Téléphone', { type: 'tel', autoComplete: 'tel', help: phoneHelp })}
           {text('email', 'E-mail', { type: 'email', autoComplete: 'email' })}
         </div>
         <div className="row2">
@@ -69,7 +84,7 @@ export function KycFields({ form, set, countries, errors }: KycFieldsProps) {
         {text('addressLine', 'Adresse', { autoComplete: 'street-address' })}
       </FormSection>
 
-      <FormSection n={3} title="Carte nationale d'identité">
+      <FormSection n={3} title="Carte nationale d'identité" last={desk}>
         {text('idNumber', 'Numéro de la carte')}
         <div className="row2">
           {text('idIssueDate', 'Délivrée le', { type: 'date', max: today, optional: true })}

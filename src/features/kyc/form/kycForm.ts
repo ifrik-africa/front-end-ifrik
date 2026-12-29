@@ -32,9 +32,15 @@ export const KYC_FIELDS: (keyof KycForm)[] = [
 ]
 
 /** champs exigés à la soumission (idIssueDate reste facultative) */
-export const REQUIRED_FIELDS = KYC_FIELDS.filter((f) => f !== 'idIssueDate')
+export const REQUIRED_FIELDS: (keyof KycForm)[] = KYC_FIELDS.filter((f) => f !== 'idIssueDate')
 
-export function fromFile(f: KycFile, fallback: { phone?: string; email?: string } = {}): KycForm {
+/** au guichet, l'agent voit le client : e-mail, ville et adresse ne sont pas exigés */
+export const DESK_REQUIRED = REQUIRED_FIELDS.filter((f) => !['email', 'addressLine', 'city'].includes(f))
+
+export const EMPTY_KYC = Object.fromEntries(KYC_FIELDS.map((f) => [f, ''])) as unknown as KycForm
+
+/** dossier du client, ou fiche lue au guichet */
+export function fromFile(f: Pick<KycFile, keyof KycForm>, fallback: { phone?: string; email?: string } = {}): KycForm {
   return {
     lastName: f.lastName ?? '',
     firstNames: f.firstNames ?? '',
@@ -56,7 +62,7 @@ export function consentKey(c: ConsentAcceptance): string {
 }
 
 /** consentements requis déjà acceptés dans le dossier */
-export function acceptedKeys(f: KycFile): Set<string> {
+export function acceptedKeys(f: Pick<KycFile, 'consents' | 'requiredConsents'>): Set<string> {
   const given = new Set(f.consents.map(consentKey))
   return new Set(f.requiredConsents.map(consentKey).filter((k) => given.has(k)))
 }
