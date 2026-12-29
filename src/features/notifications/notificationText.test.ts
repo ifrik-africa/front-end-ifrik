@@ -33,7 +33,7 @@ describe('notifications', () => {
     )
     expect(t.to).toBe('/portefeuille')
     expect(t.text?.replace(/[\u202f\u00a0]/g, ' ')).toBe(
-      'Agent Yaoundé vous propose un retrait de 3 000 XAF. Confirmez avec votre code PIN.',
+      'Agent Yaoundé vous propose un retrait de 3 000 FCFA. Confirmez avec votre code PIN.',
     )
   })
 })
