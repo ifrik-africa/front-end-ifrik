@@ -7,6 +7,12 @@ import { UvPage } from '../features/agency/UvPage'
 import { AgentHomePage } from '../features/agent/AgentHomePage'
 import { DeskTransferPage } from '../features/agent/DeskTransferPage'
 import { DeskWalletsPage } from '../features/agent/DeskWalletsPage'
+import { ClientCardPage } from '../features/agent/clients/ClientCardPage'
+import { DeskClientsPage } from '../features/agent/clients/DeskClientsPage'
+import { NewClientPage } from '../features/agent/clients/NewClientPage'
+import { NewRequestPage } from '../features/agent/requests/NewRequestPage'
+import { RequestPage } from '../features/agent/requests/RequestPage'
+import { RequestsPage } from '../features/agent/requests/RequestsPage'
 import { CollectionPointsPage } from '../features/admin/CollectionPointsPage'
 import { CorridorsPage } from '../features/admin/CorridorsPage'
 import { PayoutOptionsPage } from '../features/admin/PayoutOptionsPage'
@@ -46,10 +52,12 @@ import { AgencyLayout } from '../layout/AgencyLayout'
 import { BackofficeLayout } from '../layout/BackofficeLayout'
 import { ClientLayout } from '../layout/ClientLayout'
 import { PublicOnly, RequireRole } from './RequireRole'
+import { Root } from './Root'
 import { RouteError } from './RouteError'
 
 export const router = createBrowserRouter([
   {
+    element: <Root />,
     errorElement: <RouteError />,
     children: [
       {
@@ -95,6 +103,12 @@ export const router = createBrowserRouter([
             errorElement: <RouteError />,
             children: [
               { index: true, element: <AgentHomePage /> },
+              { path: 'nouvelle-demande', element: <NewRequestPage /> },
+              { path: 'demandes', element: <RequestsPage /> },
+              { path: 'demandes/:reference', element: <RequestPage /> },
+              { path: 'clients', element: <DeskClientsPage /> },
+              { path: 'clients/nouveau', element: <NewClientPage /> },
+              { path: 'clients/:id', element: <ClientCardPage /> },
               { path: 'transferts', element: <DeskTransferPage /> },
               { path: 'portefeuilles', element: <DeskWalletsPage /> },
               { path: 'uv', element: <UvPage /> },
@@ -116,6 +130,8 @@ export const router = createBrowserRouter([
               { path: 'agents', element: <AgentsPage /> },
               { path: 'agents/:id', element: <AgentPage /> },
               { path: 'demandes', element: <AgentRequestsPage /> },
+              { path: 'kyc', element: <BoKycListPage scope="partner" /> },
+              { path: 'kyc/:id', element: <BoKycPage scope="partner" /> },
               { path: 'uv', element: <UvPage /> },
               { path: 'commissions', element: <CommissionsPage /> },
               { path: 'notifications', element: <NotificationsPage /> },
