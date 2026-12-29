@@ -5,13 +5,23 @@ import './AmountSummary.css'
 interface AmountSummaryProps {
   amountXaf: number
   feeXaf: number
-  feeRateBp: number
+  /** taux des frais, quand l'API le donne */
+  feeRateBp?: number
   totalXaf: number
+  totalLabel?: string
   indicative?: boolean
   compact?: boolean
 }
 
-export function AmountSummary({ amountXaf, feeXaf, feeRateBp, totalXaf, indicative, compact }: AmountSummaryProps) {
+export function AmountSummary({
+  amountXaf,
+  feeXaf,
+  feeRateBp,
+  totalXaf,
+  totalLabel = 'Total à déposer',
+  indicative,
+  compact,
+}: AmountSummaryProps) {
   return (
     <>
       <dl className={compact ? 'sum sum--compact' : 'sum'}>
@@ -20,11 +30,11 @@ export function AmountSummary({ amountXaf, feeXaf, feeRateBp, totalXaf, indicati
           <dd>{formatXaf(amountXaf)}</dd>
         </div>
         <div>
-          <dt>Frais ({formatRate(feeRateBp)})</dt>
+          <dt>Frais{feeRateBp !== undefined && ` (${formatRate(feeRateBp)})`}</dt>
           <dd>{formatXaf(feeXaf)}</dd>
         </div>
         <div className="sum__total">
-          <dt>Total à déposer</dt>
+          <dt>{totalLabel}</dt>
           <dd>{formatXaf(totalXaf)}</dd>
         </div>
       </dl>
