@@ -25,7 +25,7 @@ export function KycPage() {
             ? `Dossier soumis le ${formatDateTime(file.submittedAt)}`
             : "Obligatoire avant votre premier envoi d'argent."
         }
-        actions={file && <StatusPill kind="kyc" status={file.status} />}
+        actions={file && <StatusPill kind="kyc" status={file.expired ? 'EXPIRED' : file.status} />}
       />
 
       {isLoading && (
@@ -44,7 +44,12 @@ export function KycPage() {
           Vous serez notifié dès que IFRIK aura examiné votre dossier.
         </Notice>
       )}
-      {file?.status === 'VALIDATED' && (
+      {file?.expired && (
+        <Notice tone="amber" title="Votre pièce d'identité a expiré">
+          Renseignez votre nouvelle carte, ajoutez ses deux photos, puis soumettez de nouveau votre dossier.
+        </Notice>
+      )}
+      {file?.status === 'VALIDATED' && !file.expired && (
         <Notice tone="green" title="Identité vérifiée">
           Vous pouvez envoyer de l'argent.
         </Notice>

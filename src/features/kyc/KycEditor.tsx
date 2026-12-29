@@ -36,7 +36,9 @@ export function KycEditor({ file, account }: KycEditorProps) {
 
   const accepted = acceptedKeys(file)
   const errors = fieldErrors(error)
-  const docs = (side: 'FRONT' | 'BACK') => file.documents.some((d) => d.side === side && !d.replacedAt)
+  // pièce expirée : les photos de l'ancienne carte ne comptent plus
+  const documents = file.expired ? [] : file.documents
+  const docs = (side: 'FRONT' | 'BACK') => documents.some((d) => d.side === side && !d.replacedAt)
   const consentsOk = file.requiredConsents.every((c) => accepted.has(consentKey(c)) || checked.has(consentKey(c)))
   const filled = filledCount(form)
 
@@ -111,7 +113,7 @@ export function KycEditor({ file, account }: KycEditorProps) {
       >
         <FormSheet>
           <KycFields form={form} set={set} countries={countries.filter((c) => c.active)} errors={errors} />
-          <KycDocuments documents={file.documents} errors={errors} />
+          <KycDocuments documents={documents} errors={errors} />
           <KycConsents
             required={file.requiredConsents}
             accepted={accepted}
